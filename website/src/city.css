@@ -28,3 +28,9 @@ rf-city > canvas, rf-city .rf-spill, rf-city .rf-rooms, rf-city::after {
   height: 100%;
   pointer-events: none;
 }
+rf-city .rf-photo {position:absolute;inset:auto -3.7% 52px;height:min(calc(107% - 52px),64cqw);z-index:-3}
+rf-city .rf-photo {
+  isolation:isolate;
+  mask-image:linear-gradient(transparent 1%,#000 23%,#000 89%,#000c 96%,transparent 100%);
+}
+rf-city .rf-photo img {width:100%;height:100%;display:block}
