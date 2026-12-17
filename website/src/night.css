@@ -27,3 +27,10 @@ html::-webkit-scrollbar-thumb { border-color: var(--paper) }
 .landing-night rf-city h1 { font-size: min(5.05cqw,10.5cqh); line-height: 1.02; letter-spacing: .002em; color: var(--milk) }
 rf-city h1 span { color: #f94c47 }
 rf-city { background: linear-gradient(#08080d,#0b0a10) }
+.landing-night #local h2 { font-size: min(8.5vw,15vh) }
+.landing-night :is(#capabilities,#future,#security,#how,.install-guide,#about) h2,
+.landing-night #local h2:nth-child(2) {
+  font-family: Circuit,RFSpace,sans-serif; letter-spacing: -.018em; word-spacing: .04em;
+}
+.landing-night #how h2 { font-size: clamp(27px,3.58vw,58px) }
+.landing-night .forge-entry { background: #08080d }
