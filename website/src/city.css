@@ -60,3 +60,6 @@ rf-city .rf-signs {position:absolute;inset:0;pointer-events:none}
   border:1px solid #45383a;
   box-shadow:inset 0 1px 0 #75655b70,0 3px 1px #070709,0 4px 8px #050408c9;
 }
+.rf-signs b {font-weight:inherit;text-shadow:0 0 2px var(--neon),0 0 .38em var(--neon),0 0 .9em var(--neon)}
+.rf-signs span::after {content:'';position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(transparent 0 2px,#0005 2px 3px),repeating-linear-gradient(84deg,transparent 0 13px,#0003 14px 15px)}
