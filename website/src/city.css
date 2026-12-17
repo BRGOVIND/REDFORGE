@@ -72,3 +72,6 @@ rf-city .rf-signs {position:absolute;inset:0;pointer-events:none}
 .rf-signs span:nth-child(3){--neon:#d7e8f8;--hot:#f5edd8;transform:translate(-50%,-50%);
   font-size:clamp(10px,1.09cqw,24px);letter-spacing:.25em;padding:.15em .62em;color:#dcd5d2;border:0;background:#100f13}
 .rf-signs span:nth-child(4){transform:translate(-50%,-100%) rotate(.7deg);font-size:clamp(11px,1.15cqw,25px);letter-spacing:.21em}
+.rf-signs span:nth-child(5){flex-direction:column;transform:translate(-50%,-50%) skewY(-6deg);
+  border-left:2px solid #864339;border-right:2px solid #341b1b;box-shadow:-.25em .12em #120d0d,0 0 1em #f2181b52;
+  line-height:1.14;padding:.4em .23em;letter-spacing:0;text-align:center;background:#260d12}
