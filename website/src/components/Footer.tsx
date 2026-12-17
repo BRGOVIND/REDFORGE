@@ -1,3 +1,4 @@
+import { AsciiCity } from './AsciiCity';
 import { Wordmark } from './marks';
 
 const REPO = 'https://github.com/BRGOVIND/REDFORGE';
@@ -18,10 +19,10 @@ const COLUMNS: Column[] = [
   {
     title: 'Platform',
     links: [
-      { label: 'Features', href: '#capabilities' },
+      { label: 'Features', href: '#product-tour' },
       { label: 'Workflow', href: '#how' },
       { label: 'Downloads', href: '#download' },
-      { label: 'Roadmap', href: '#future' },
+      { label: 'Roadmap', href: `${BLOB}/docs/release-readiness-audit.md`, external: true },
       { label: 'Release Notes', href: `${BLOB}/RELEASE_NOTES.md`, external: true },
     ],
   },
@@ -52,7 +53,7 @@ const COLUMNS: Column[] = [
   {
     title: 'Company',
     links: [
-      { label: 'About', href: '#about' },
+      { label: 'About', href: '#local' },
       { label: 'Contact', href: 'mailto:brgovind2005@gmail.com' },
     ],
   },
@@ -60,7 +61,8 @@ const COLUMNS: Column[] = [
 
 export function Footer() {
   return (
-    <footer className="border-t border-steel-800 bg-char/40">
+    <footer className="site-footer relative isolate overflow-hidden border-t border-steel-800">
+      <AsciiCity />
       <div className="mx-auto max-w-editorial px-6 py-12 sm:px-10">
         <div className="grid grid-cols-2 gap-x-8 gap-y-10 sm:grid-cols-3 lg:grid-cols-7">
           <div className="col-span-2">
@@ -91,7 +93,7 @@ export function Footer() {
           ))}
         </div>
 
-        <div className="mt-10 flex flex-col items-start justify-between gap-3 border-t border-steel-800 pt-6 sm:flex-row sm:items-center">
+        <div className="site-credits flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
           <span className="text-[13px] text-steel-500">© 2026 RedForge</span>
           <span className="text-[12px] text-steel-600">Built in the open.</span>
         </div>
