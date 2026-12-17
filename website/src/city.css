@@ -117,3 +117,12 @@ rf-city .rf-controls {
   align-items: center;
   justify-content: space-between;
 }
+rf-city .rf-copy { pointer-events:none; position: absolute; top: max(65px, 10.5cqh); width: 100%; text-align: center }
+rf-city h1 {
+  color: #f6efe6;
+  font: 600 min(6.36cqw, 11.4cqh)/.96 RFSpace, sans-serif;
+  letter-spacing: -.068em;
+  word-spacing: .015em;
+  margin: 0;
+}
+rf-city h1 span { color: #ff5951 }
