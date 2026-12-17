@@ -204,6 +204,52 @@
         }
         if(!frame && scene) draw();
       }
+      function step(by) {
+        show((last<0 ? (by>0?0:examples.length-1) : (last+by+examples.length)%examples.length),true);
+      }
+      examples.forEach(({name,issue,detail},i)=>{
+        const b=document.createElement('button');
+        b.type='button';
+        b.className='rf-room';
+        b.append(fracture(i));
+        b.setAttribute('aria-label',name+', illustrative example. '+issue+'. '+detail);
+        b.setAttribute('aria-pressed','false');
+        on(b,'pointerenter',e=>{ if(e.pointerType!=='touch' && active!==i)show(i) });
+        on(b,'pointerleave',()=>{ if(!pinned && active===i)show(-1) });
+        on(b,'focus',()=>{ if(b.matches(':focus-visible'))show(i) });
+        on(b,'blur',()=>{ if(!pinned && active===i)show(-1) });
+        on(b,'click',()=>pinned && active===i ? show(-1) : show(i,true));
+        buttons.push(b);
+        layer.append(b);
+      });
+      const arrows=this.querySelectorAll('.rf-step button');
+      on(arrows[0],'click',()=>step(-1));
+      on(arrows[1],'click',()=>step(1));
+
+      on(this,'click',e=>{if(!e.target.closest('button'))show(-1)});
+      on(document,'keydown',e=>{if(active>=0 && e.key==='Escape')show(-1)});
+      const track=(e)=>{
+        if(e.pointerType!=='mouse')return;
+        const rect=this.getBoundingClientRect();
+        light.tx=(e.clientX-rect.left)/sx;
+        light.ty=(e.clientY-rect.top)/sy;
+        if (!light.alpha) {light.x=light.tx; light.y=light.ty}
+        light.on=true;
+      };
+      on(this,'pointermove',track);
+      on(this,'pointerleave',()=>{light.on=false});
+      let hintOpacity=1;
+      const scroll=()=>{
+        light.on=false;
+        if(visible) {
+          const opacity=clamp((this.getBoundingClientRect().bottom-110)/50,0,1);
+          if(opacity!==hintOpacity) {
+            hintOpacity=opacity;
+            this.style.setProperty('--hint-opacity',opacity);
+          }
+        }
+      };
+      on(window,'scroll',scroll);
     }
   }
 })();
