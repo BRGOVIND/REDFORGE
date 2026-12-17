@@ -78,3 +78,11 @@ rf-city { background: linear-gradient(#08080d,#0b0a10) }
   .landing-night .thermo.is-scrolled:not(.is-expanded) .thermo-home { visibility:hidden }
   .landing-night .rf-copy { padding-inline:4px }
 }
+.landing-night footer h2 { font: 600 15px/1.3 RFSpace,sans-serif; text-transform:none; letter-spacing:-.015em }
+
+.landing-night main { overflow-x:clip }
+.landing-night :is(h2,h3) {overflow-wrap:break-word}
+.landing-night:has(.thermo.is-scrolled)::before {
+  position:fixed;content:'';inset:0 0 auto;height:76px;z-index:41;pointer-events:none;
+  background:linear-gradient(#0b0a10fa 0 48%,transparent);
+}
