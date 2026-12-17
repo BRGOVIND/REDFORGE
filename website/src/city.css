@@ -96,3 +96,15 @@ rf-city::after {
   z-index: -1;
   background:linear-gradient(transparent 78%,#0b0a1014 87%,#0b0a10 100%);
 }
+rf-city button {
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  padding: 0;
+  border: 0;
+  background: none;
+  touch-action: manipulation;
+  display: grid;
+  place-items: center;
+}
+rf-city button:focus-visible { outline: 3px solid currentColor; outline-offset: 4px }
