@@ -32,7 +32,7 @@ export function ForgeCursor() {
       }
       if (!cursor.matches(':popover-open')) cursor.showPopover();
       cursor.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-      cursor.dataset.mode = target.closest('.tour-gallery-image, .workspace-follow, .workspace-inline-preview') ? 'view' : action ? 'action' : 'default';
+      cursor.dataset.mode = action ? 'action' : 'default';
       cursor.dataset.visible = 'true';
       document.documentElement.classList.add('forge-cursor-active');
     };
