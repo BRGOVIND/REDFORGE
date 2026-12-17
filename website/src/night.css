@@ -64,3 +64,17 @@ rf-city { background: linear-gradient(#08080d,#0b0a10) }
 .is-expanded .thermo-glass { background:linear-gradient(#fff2,#100f15bf 35%,#15141cba); backdrop-filter:blur(20px) }
 .is-expanded .thermo-scale span { height:1px;bottom:0 }
 .thermo.is-expanded .forge-nav-logo svg path:not(.forge-flame) {stroke:var(--milk)}
+@media(max-width:850px) {
+  .landing-night h2 { font-size:clamp(1.5rem,5vw,2.6rem) }
+  .landing-night rf-city h1 { font-size:min(7.2cqw,8.25cqh) }
+  .landing-night rf-city .rf-copy { top: max(64px,10.6cqh) }
+  .landing-night .workspace-heading h2 { font-size: 5.3vw }
+}
+@media(max-width:540px) { .landing-night .workspace-heading h2 { font-size: 7.2vw } }
+
+@media(max-width:759px){
+  .thermo.is-scrolled:not(.is-expanded) { --span:min(52vw,225px) }
+  .landing-night .rf-controls { bottom:max(2.8cqh,env(safe-area-inset-bottom)) }
+  .landing-night .thermo.is-scrolled:not(.is-expanded) .thermo-home { visibility:hidden }
+  .landing-night .rf-copy { padding-inline:4px }
+}
