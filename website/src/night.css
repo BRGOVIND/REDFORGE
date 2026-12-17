@@ -14,3 +14,16 @@ html::-webkit-scrollbar-thumb { border-color: var(--paper) }
 .landing-night :is(.text-steel-300,.text-steel-400,.text-steel-500,.text-steel-600,.text-steel-200) { color: var(--copy) }
 .landing-night :is(.text-forge,.text-forge-bright,.hover\:text-forge:hover) { color: var(--signal) }
 .landing-night .display { font-family: RFSpace, sans-serif }
+.landing-night h2, rf-city h1 {
+  font-family: Block, RFSpace, sans-serif;
+  text-transform: uppercase;
+  font-weight: 400;
+  letter-spacing: .005em;
+  line-height: 1.04;
+  text-wrap: balance;
+  font-size: clamp(2rem, 3.6vw, 3.7rem);
+}
+.landing-night h2.display { font-family: Block, RFSpace,sans-serif }
+.landing-night rf-city h1 { font-size: min(5.05cqw,10.5cqh); line-height: 1.02; letter-spacing: .002em; color: var(--milk) }
+rf-city h1 span { color: #f94c47 }
+rf-city { background: linear-gradient(#08080d,#0b0a10) }
