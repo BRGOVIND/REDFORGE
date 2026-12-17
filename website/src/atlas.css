@@ -78,3 +78,8 @@
   .landing-night #local p {font-size:15px}
   .roles {padding-block:2rem}
 }
+
+@media(min-width:760px) {
+  .gallery-intro {gap:5%;flex-wrap:nowrap}
+  .gallery-intro p {width:44%;font-size:clamp(15px,1.23vw,20px)}
+}
