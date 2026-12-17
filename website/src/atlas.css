@@ -61,3 +61,20 @@
   .role-row span {max-width:100%}
   .chart button span {font-size:11px}
 }
+@media(max-width:759px){
+  .landing-night main > :is(section,details), .landing-night footer {padding-inline:6vw}
+  .atlas-inner,#security .atlas-inner {display:flex;flex-direction:column;gap:15px}
+  .atlas-copy {width:100%}
+  #how .atlas-copy {text-align:right;order:0}
+  .atlas-note {margin-top:12px;min-height:9.5em}
+  #how .atlas-note {margin-left:auto}
+  .chart {width:100%;max-width:440px}
+  .chart button span {font-size:clamp(10px,2.85vw,13px)}
+  #how .chart button:nth-of-type(2) span {transform:translate(-18%,4px)}
+  .role-row {min-height:105px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .role-row span {max-width:none;font-size:clamp(18px,5vw,26px)}
+  .role-row em {font-size:clamp(13px,3.6vw,17px)}
+  .landing-night #local h2 {font-size:min(9vw,15dvh)}
+  .landing-night #local p {font-size:15px}
+  .roles {padding-block:2rem}
+}
