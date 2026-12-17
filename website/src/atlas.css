@@ -91,3 +91,11 @@
   .atlas-copy h2,.landing-night #how h2 {font-size:min(5.7vw,32px)}
   .atlas .chart {max-width:min(100%,108svh);margin:auto}
 }
+@media(max-height:505px) and (min-width:520px) {
+  .atlas-inner,#security .atlas-inner {display:grid;grid-template-columns:1fr 1fr;gap:5%}
+  #how .atlas-copy {order:1}
+  .atlas-copy h2,.landing-night #how h2 {font-size:clamp(19px,3.3vw,28px)}
+  .atlas-note h3 {font-size:18px}
+  .atlas-note p {font-size:13px}
+  .atlas .chart {max-width:90svh}
+}
