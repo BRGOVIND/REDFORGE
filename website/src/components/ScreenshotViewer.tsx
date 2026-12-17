@@ -46,7 +46,7 @@ export function ScreenshotViewer({ initial, onClose }: { initial: ScreenName; on
         <div className={`screenshot-viewport ${zoomed ? 'is-zoomed' : ''}`} ref={viewportRef}>
           <img src={screen.src} alt={screen.alt} width={screen.size[0]} height={screen.size[1]} draggable={false} />
         </div>
-        <footer className="screenshot-footer"><p aria-live="polite">{screen.alt}</p><p id="screenshot-note">Actual 2.0.3 screenshot. Preview only; app controls are not live. Zoom to inspect, then scroll to pan.</p></footer>
+        <footer className="screenshot-footer"><p aria-live="polite">{screen.alt}</p><p id="screenshot-note">RedForge 2.0.3. Zoom in, then scroll to pan.</p></footer>
       </div>
     </dialog>, document.body,
   );
