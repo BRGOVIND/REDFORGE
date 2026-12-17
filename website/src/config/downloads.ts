@@ -153,6 +153,7 @@ export function useLatestRelease(): { release: Release; live: boolean } {
   });
 
   useEffect(() => {
+    if (import.meta.env.VITE_PREVIEW_ONLY) return;
     const controller = new AbortController();
     fetchLatestRelease(controller.signal).then((latest) => {
       if (!latest) return;
