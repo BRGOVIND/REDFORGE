@@ -6,3 +6,11 @@ html { scrollbar-color: #cc302e var(--paper) }
 html::-webkit-scrollbar-track { background: var(--paper) }
 html::-webkit-scrollbar-thumb { border-color: var(--paper) }
 .landing-night { isolation: isolate }
+.landing-night main > section, .landing-night footer { border-color: #ffffff0a }
+.landing-night main > section {
+  background: radial-gradient(ellipse at 85% 50%,#41122018,transparent 64%);
+}
+.landing-night main > section:nth-of-type(2n) { background: radial-gradient(ellipse at 0 48%,#5220331c,transparent 60%) }
+.landing-night :is(.text-steel-300,.text-steel-400,.text-steel-500,.text-steel-600,.text-steel-200) { color: var(--copy) }
+.landing-night :is(.text-forge,.text-forge-bright,.hover\:text-forge:hover) { color: var(--signal) }
+.landing-night .display { font-family: RFSpace, sans-serif }
