@@ -11,3 +11,10 @@
   touch-action: manipulation;
   will-change: transform;
 }
+.download-orb canvas { width:100%; height:100%; transition:scale .3s }
+.download-orb::after {
+  content:"↓"; position:absolute; inset:0; display:grid; place-items:center;
+  color:#ff473f; font:600 27px/1 RFSpace,sans-serif; opacity:0;
+}
+.download-orb:is(:hover,:focus-visible)::after { opacity:1 }
+.download-orb:is(:hover,:focus-visible) canvas { scale:1.08 }
