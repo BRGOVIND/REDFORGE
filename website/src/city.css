@@ -1,0 +1,22 @@
+@font-face {
+  font-family: RFSpace;
+  src: url("./space-grotesk.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+rf-city {
+  --ink: #272321;
+  --edge: 4vw;
+  position: relative;
+  display: block;
+  isolation: isolate;
+  overflow: hidden;
+  background: #100f19;
+  color: var(--ink);
+  font: 500 16px/1.3 RFSpace, sans-serif;
+  height: 100vh;
+  height: 100svh;
+  min-height: 530px;
+  container-type: size;
+}
