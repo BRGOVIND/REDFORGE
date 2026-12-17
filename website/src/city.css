@@ -164,3 +164,12 @@ rf-city .rf-step {
   letter-spacing: .04em;
   text-transform: uppercase;
 }
+rf-city .rf-detail {
+  background: #120d12ee;
+  backdrop-filter: blur(9px);
+  border: 1px solid #bd2225;
+  border-radius: 6px;
+  padding: 15px 17px;
+}
+rf-city .rf-detail strong { display: block; font-size: 21px; letter-spacing: -.05em }
+rf-city .rf-detail p { margin: 5px 0 0; font-size: 15px; line-height: 1.36; font-weight: 400 }
