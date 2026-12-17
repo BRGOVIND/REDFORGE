@@ -92,3 +92,16 @@ rf-city { background: linear-gradient(#08080d,#0b0a10) }
 }
 
 .landing-night #product-tour { border-top:0;background:var(--paper) }
+
+.site-footer { --skyline:clamp(157px,17vw,312px) }
+.site-credits { margin-top:calc(var(--skyline) - 28px) }
+.ascii-city {
+  position:absolute;bottom:32px;left:0;width:100%;height:var(--skyline);z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse at 47% 84%,#f4372c21,transparent 70%);
+  mask-image:linear-gradient(transparent,#000 9%,#000 60%,transparent 90%);
+}
+@media(prefers-reduced-motion:no-preference) {
+  .ascii-city {animation: city-glow 6s ease-in-out infinite alternate}
+  @keyframes city-glow { from {opacity:.87} to {opacity:1} }
+}
+@media(max-width:639px) { .ascii-city {bottom:64px} }
