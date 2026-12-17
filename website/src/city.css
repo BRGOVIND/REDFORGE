@@ -46,3 +46,17 @@ rf-city .rf-photo::before {
   content:"";position:absolute;inset:0;mix-blend-mode:soft-light;opacity:.27;
   background:linear-gradient(#100914 0%,#9e212c 30%,#ff3026 64%,#c12a34 91%,#160b14);
 }
+rf-city > canvas {z-index:-2; mask-image:linear-gradient(#000 87%,transparent 100%)}
+rf-city .rf-signs {position:absolute;inset:0;pointer-events:none}
+.rf-signs span {
+  --neon:#ff5539; --hot:#ffb09a;
+  position:absolute; display:flex;justify-content:center;
+  transform:translate(-50%,-100%) skewY(-1deg);
+  text-transform:uppercase;
+  font:700 clamp(12px,1.34cqw,30px)/1 RFSpace,sans-serif;
+  padding:.25em .43em .21em; letter-spacing:.09em;
+  color:var(--hot);
+  background:repeating-linear-gradient(#15151a 0 2px,#1e1a1b 2px 3px);
+  border:1px solid #45383a;
+  box-shadow:inset 0 1px 0 #75655b70,0 3px 1px #070709,0 4px 8px #050408c9;
+}
