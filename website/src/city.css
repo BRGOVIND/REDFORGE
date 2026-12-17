@@ -151,3 +151,16 @@ rf-city .rf-room[aria-pressed=true]::after, rf-city .rf-room:focus-visible::afte
   mask-composite: exclude;
   padding: 2px;
 }
+rf-city .rf-finding {
+  position: absolute;
+  width: min(290px, 88vw);
+  z-index: 2;
+  color: #fff8ec;
+  pointer-events: none;
+  filter: drop-shadow(0 8px 18px #1c070932);
+}
+rf-city .rf-step {
+  font: bold 12px/1.2 Consolas, monospace;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
