@@ -1,12 +1,12 @@
 /* Shared styling for RedForge legal pages. */
 @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500&family=JetBrains+Mono:wght@500&display=swap');
 
-:root { color-scheme: light; }
+:root { color-scheme: dark; }
 * { box-sizing: border-box; }
 body {
   margin: 0;
-  background: #f2efe8;
-  color: #272321;
+  background: #0b0a10;
+  color: #f2eee9;
   font-family: 'Inter', system-ui, sans-serif;
   line-height: 1.7;
   -webkit-font-smoothing: antialiased;
@@ -16,21 +16,21 @@ body {
 .wrap { max-width: 720px; margin: 0 auto; padding: 0 24px; }
 
 header.nav {
-  border-bottom: 1px solid #d7d0c6;
+  border-bottom: 1px solid #403845;
   position: sticky; top: 0;
-  background: rgba(242, 239, 232, 0.92);
+  background: rgba(13, 11, 17, 0.92);
   backdrop-filter: blur(12px);
 }
 header.nav .wrap {
   display: flex; align-items: center; justify-content: space-between;
   padding-top: 16px; padding-bottom: 16px;
 }
-.brand { display: flex; align-items: center; gap: 10px; color: #272321; text-decoration: none; font-family: 'Space Grotesk', sans-serif; font-weight: 600; }
+.brand { display: flex; align-items: center; gap: 10px; color: #f2eee9; text-decoration: none; font-family: 'Space Grotesk', sans-serif; font-weight: 600; }
 .brand img { width: 24px; height: 24px; border-radius: 6px; }
-.brand span { font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 15px; color: #272321; letter-spacing: -0.02em; }
-.brand .fx { color: #a11212; }
-.back { color: #605951; text-decoration: none; font-size: 13px; }
-.back:hover { color: #a11212; }
+.brand span { font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 15px; color: #f2eee9; letter-spacing: -0.02em; }
+.brand .fx { color: #ff5853; }
+.back { color: #c6bdca; text-decoration: none; font-size: 13px; }
+.back:hover { color: #ff5853; }
 
 main.wrap { padding-top: 72px; padding-bottom: 96px; }
 h1 {
@@ -38,16 +38,21 @@ h1 {
   font-size: clamp(34px, 6vw, 52px); letter-spacing: -0.035em; line-height: 1.05;
   margin: 0 0 8px;
 }
-.updated { color: #706960; font-size: 12px; margin: 0 0 40px; }
-h2 { font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 22px; color: #272321; margin: 40px 0 12px; letter-spacing: -0.02em; }
-p, li { color: #605951; font-size: 15px; }
-strong { color: #272321; font-weight: 600; }
-a { color: #a11212; }
-a:hover { color: #7f1010; }
+.updated { color: #bbb6c1; font-size: 12px; margin: 0 0 40px; }
+h2 { font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 22px; color: #f2eee9; margin: 40px 0 12px; letter-spacing: -0.02em; }
+p, li { color: #c6bdca; font-size: 15px; }
+strong { color: #f2eee9; font-weight: 600; }
+a { color: #ff5853; }
+a:hover { color: #ff7973; }
 ul { padding-left: 20px; }
 li { margin: 6px 0; }
-hr { border: none; border-top: 1px solid #d7d0c6; margin: 40px 0; }
-pre { background: #fff; border: 1px solid #d7d0c6; border-radius: 10px; padding: 18px; white-space: pre-wrap; overflow-wrap: anywhere; color: #4d4741; font-family: 'JetBrains Mono', monospace; font-size: 12.5px; line-height: 1.6; }
-footer.legal { border-top: 1px solid #d7d0c6; background: #ebe6df; }
-footer.legal .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 28px 24px; color: #625a53; font-size: 13px; }
+hr { border: none; border-top: 1px solid #403845; margin: 40px 0; }
+pre { background: #18161f; border: 1px solid #403845; border-radius: 10px; padding: 18px; white-space: pre-wrap; overflow-wrap: anywhere; color: #e7e2e9; font-family: 'JetBrains Mono', monospace; font-size: 12.5px; line-height: 1.6; }
+footer.legal { border-top: 1px solid #403845; background: #100f14; }
+footer.legal .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 28px 24px; color: #bdb6c3; font-size: 13px; }
 a:focus-visible, .back:focus-visible, .brand:focus-visible { outline: 2px solid rgba(161,18,18,0.7); outline-offset: 3px; border-radius: 4px; }
+
+@font-face {font-family:Block;src:url('./Block.woff') format('woff')}
+@font-face {font-family:Circuit;src:url('./Circuit.woff') format('woff')}
+h1 {font:400 clamp(23px,6.9vw,45px)/1.13 Block,sans-serif;text-transform:uppercase;letter-spacing:.005em}
+h2 {font:400 22px/1.2 Circuit,sans-serif;text-transform:uppercase;letter-spacing:-.015em}
