@@ -65,3 +65,10 @@
   letter-spacing: -.025em;
 }
 .thermo-home { z-index: 1 }
+.is-expanded #forge-desktop-links {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+  transition: opacity .23s .14s, transform .3s .12s;
+}
