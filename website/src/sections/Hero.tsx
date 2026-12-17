@@ -1,50 +1,37 @@
-import { ArrowDownRight, ArrowUpRight } from 'lucide-react';
-import { useRef } from 'react';
-import { useScrollScene } from '../motion/useScrollScene';
-import { ForgeMark } from '../components/marks';
-import { ForgeMesh } from './ForgeMesh';
+import { createElement } from 'react';
+import '../city.js';
+import '../city.css';
 
 export function Hero({ started }: { started: boolean }) {
-  const sceneRef = useRef<HTMLDivElement>(null);
-  useScrollScene(sceneRef);
-  return (
-    <section id="top" className="forge-hero">
-      <div className="forge-hero-paper">
-        <div className="forge-hero-content" ref={sceneRef}>
-          <ForgeMesh active={started} />
-          <div className="forge-hero-copy" data-mesh-quiet>
-            <h1 className={started ? 'forge-hero-entered' : ''}>
-              Build locally.
-              <br />
-              <span>Know what works.</span>
-            </h1>
-            <p className="forge-hero-intro">
-              Find models, compare runs, test prompts, and check security in one desktop workspace.
-              Use a local runtime to keep the work on your machine.
-            </p>
-            <div className="forge-hero-actions">
-              <a href="#download" className="forge-hero-primary focus-ring">
-                Download RedForge <ArrowUpRight size={17} aria-hidden="true" />
-              </a>
-              <a href="#capabilities" className="forge-hero-secondary focus-ring">
-                Explore the workspace <ArrowDownRight size={17} aria-hidden="true" />
-              </a>
-            </div>
-            <p className="forge-hero-meta">Open source <span aria-hidden="true">/</span> Windows, macOS, Linux</p>
-          </div>
-
-          <div className="forge-hero-artifact" aria-hidden="true" data-mesh-quiet>
-            <div className="forge-hero-artifact-shadow" />
-            <div className="forge-hero-artifact-back" />
-            <div className="forge-hero-artifact-face">
-              <ForgeMark size={90} />
-            </div>
-            <span className="forge-artifact-caption">Your machine. Your workspace.</span>
-          </div>
-        </div>
-
-
+  return createElement('rf-city', { id: 'top', 'aria-hidden': !started },
+    <>
+      <div className="rf-photo" aria-hidden="true">
+        <picture>
+          <source media="(max-aspect-ratio: 1/1)" srcSet="/screens/towers-portrait.webp" />
+          <img src="/screens/towers.webp" alt="" decoding="async" />
+        </picture>
+        <canvas className="rf-spill" />
       </div>
-    </section>
+      <canvas aria-hidden="true" />
+      <div className="rf-signs" aria-hidden="true" />
+      <div className="rf-copy">
+        <h1>Build locally.<br /><span>Know what works.</span></h1>
+      </div>
+      <div className="rf-rooms" role="group" aria-label="Lit rooms with illustrative model failures"></div>
+      <div className="rf-finding" role="status" aria-live="polite" hidden>
+        <div className="rf-detail">
+          <strong></strong>
+          <p></p>
+        </div>
+      </div>
+      <div className="rf-controls">
+        <div className="rf-hint"><i aria-hidden="true"></i><span>Hover over a lit window</span></div>
+        <div className="rf-step">
+          <button type="button" aria-label="Previous failure">←</button>
+          <output aria-live="off">– / 10</output>
+          <button type="button" aria-label="Next failure">→</button>
+        </div>
+      </div>
+    </>
   );
 }
