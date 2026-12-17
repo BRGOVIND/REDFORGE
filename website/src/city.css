@@ -189,3 +189,10 @@ rf-city .rf-step output { min-width: 4.6em; text-align: center }
 @container (width < 540px) {
   rf-city .rf-step output { display: none }
 }
+@media (prefers-reduced-motion: no-preference) {
+  rf-city .rf-photo { animation: rf-show .95s ease-out }
+  rf-city .rf-copy { animation: rf-show .75s ease-out }
+  rf-city .rf-finding { animation: rf-show .14s ease-out }
+}
+@keyframes rf-rise { from { transform: translateY(6%); opacity: 0 } }
+@keyframes rf-show { from { opacity: 0; translate: 0 8px } }
