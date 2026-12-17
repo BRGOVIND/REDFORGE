@@ -46,7 +46,9 @@ export function useScrollProgress<T extends HTMLElement = HTMLDivElement>(): [
  * the viewport top, 1 when the section has fully scrolled through. Give the
  * outer wrapper a tall height and stick an inner 100vh panel to it.
  */
-export function usePinProgress<T extends HTMLElement = HTMLDivElement>(): [
+export function usePinProgress<T extends HTMLElement = HTMLDivElement>(
+  select?: (progress: number) => number
+): [
   React.RefObject<T>,
   number
 ] {
@@ -65,7 +67,8 @@ export function usePinProgress<T extends HTMLElement = HTMLDivElement>(): [
         setProgress(0);
         return;
       }
-      setProgress(clamp(-rect.top / scrollable, 0, 1));
+      const position = clamp(-rect.top / scrollable, 0, 1);
+      setProgress(select ? select(position) : position);
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(compute);
@@ -78,7 +81,7 @@ export function usePinProgress<T extends HTMLElement = HTMLDivElement>(): [
       window.removeEventListener('resize', onScroll);
       cancelAnimationFrame(raf);
     };
-  }, []);
+  }, [select]);
 
   return [ref, progress];
 }
