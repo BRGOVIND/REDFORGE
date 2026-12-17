@@ -113,4 +113,13 @@
       }
     }
   }
+
+  function skyline(plate,left,top,width,height) {
+    const scaleX=width/plate.width, scaleY=height/plate.height;
+    return {
+      rooms:plate.windows.map(([x,y,rw,rh])=>({x:left+x*scaleX,y:top+y*scaleY,w:rw*scaleX,h:rh*scaleY})),
+      beacons:plate.beacons.map(([x,y])=>({x:left+x*scaleX,y:top+y*scaleY})),
+      signs:plate.signs.map(([x,y])=>({x:left+x*scaleX,y:top+y*scaleY}))
+    };
+  }
 })();
