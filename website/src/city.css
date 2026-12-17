@@ -34,3 +34,15 @@ rf-city .rf-photo {
   mask-image:linear-gradient(transparent 1%,#000 23%,#000 89%,#000c 96%,transparent 100%);
 }
 rf-city .rf-photo img {width:100%;height:100%;display:block}
+rf-city .rf-photo::after {
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse at 48% 6%,#0b0a10c7,transparent 51%),
+    linear-gradient(180deg,#100a1247 14%,#8a080d09 52%,#bd1e1c06 86%,#0b0a10a1),
+    radial-gradient(ellipse at center,transparent 53%,#06060e77);
+}
+rf-city .rf-spill {mix-blend-mode:screen}
+rf-city .rf-photo::before {
+  content:"";position:absolute;inset:0;mix-blend-mode:soft-light;opacity:.27;
+  background:linear-gradient(#100914 0%,#9e212c 30%,#ff3026 64%,#c12a34 91%,#160b14);
+}
