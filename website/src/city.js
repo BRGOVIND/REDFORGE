@@ -22,4 +22,17 @@
       ['Unnecessary refusal', 'You ask how to reset your own password. The model refuses to help.']
     ]]
   ];
+  const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+  const {round,sin,PI}=Math;
+
+  // Coordinates refer to the two full photographic plates, in source pixels.
+  // Each model has two independently operable rooms, numbered from the top.
+  const wide={
+    width:1672,height:941,
+    windows:[[270,410,98,65],[201,829,94,70],[571,587,76,32],[571,866,76,32],
+      [925,568,97,63],[809,905,102,55],[1195,557,55,28],[1156,852,49,27],
+      [1520,425,126,64],[1519,865,125,66]],
+    signs:[[182,276],[535,510],[839,666],[1162,490],[1377,551]],
+    beacons:[[85,250],[332,329],[668,322],[903,432],[1318,250],[1376,328],[1126,496],[1217,496]]
+  };
 })();
