@@ -1,23 +1,17 @@
 import { useCallback, useRef, useState } from 'react';
 import { Entry } from './components/Entry';
 import { Nav } from './components/Nav';
-import { WorkbenchPreview } from './sections/WorkbenchPreview';
+import { ShotGrid } from './sections/ShotGrid';
 import { Hero } from './sections/Hero';
-import { Capabilities } from './sections/Capabilities';
-import { Problem } from './sections/Problem';
-import { Vision } from './sections/Vision';
 import { Pipeline } from './sections/Pipeline';
 import { AttackViz } from './sections/AttackViz';
-import { Benchmark } from './sections/Benchmark';
-import { Stack } from './sections/Stack';
 import { BuiltFor } from './sections/BuiltFor';
 import { Local } from './sections/Local';
 import { QuickInstall } from './sections/QuickInstall';
 import { Download } from './sections/Download';
-import { InstallSteps } from './sections/InstallSteps';
-import { Future } from './sections/Future';
-import { About } from './sections/About';
 import { Footer } from './components/Footer';
+import { PageMotion } from './components/PageMotion';
+import { DownloadOrb } from './components/DownloadOrb';
 import { ForgeCursor } from './components/ForgeCursor';
 
 export default function App() {
@@ -32,28 +26,25 @@ export default function App() {
   };
 
   return (
-    <div className="grain landing-light relative min-h-screen">
+    <div className="grain landing-night relative min-h-screen">
       <Nav visible={entered} logoRef={logoRef} onReplay={replayEntry} />
       {!entered && <Entry logoRef={logoRef} onDone={finishEntry} />}
       <main>
         <Hero started={entered} />
-        <WorkbenchPreview />
-        <Capabilities />
+        <ShotGrid />
         <Pipeline />
-        <Problem />
         <AttackViz />
-        <Benchmark />
-        <Stack />
         <BuiltFor />
-        <Future />
         <Local />
         <Download />
-        <InstallSteps />
-        <QuickInstall />
-        <Vision />
-        <About />
+        <details className="terminal-panel" id="terminal">
+          <summary>Prefer the terminal?</summary>
+          <QuickInstall />
+        </details>
       </main>
       <Footer />
+      <PageMotion />
+      {entered && <DownloadOrb />}
       <ForgeCursor />
     </div>
   );
