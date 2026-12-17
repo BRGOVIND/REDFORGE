@@ -1,0 +1,13 @@
+.download-orb {
+  position: fixed;
+  visibility: hidden;
+  pointer-events: none;
+  inset: 0 auto auto 0;
+  width: 122px;
+  height: 122px;
+  z-index: 42;
+  border-radius: 50%;
+
+  touch-action: manipulation;
+  will-change: transform;
+}
