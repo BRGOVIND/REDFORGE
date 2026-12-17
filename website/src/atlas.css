@@ -1,0 +1,5 @@
+.landing-night rf-city h1 { font-size:min(3.35cqw,5.7cqh) }
+@container (max-aspect-ratio:11/10) or (width < 760px) {
+  .landing-night rf-city h1 {font-size:min(5.95cqw,5.4cqh)}
+}
+.landing-night main > :is(section,details), .landing-night footer {padding-inline:clamp(72px,7.8vw,148px)}
