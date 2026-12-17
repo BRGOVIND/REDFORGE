@@ -20,3 +20,8 @@
 .shot-media img {object-fit:cover;opacity:.52;transform-origin:var(--focus);transition:opacity 1.1s,transform 1.8s}
 .shot-media canvas {image-rendering:pixelated; opacity:1;transition:opacity .22s}
 .shot-wash {background:linear-gradient(0deg,#0d0b12 3%,#100b13da 32%,transparent 86%)}
+.shot-body {position:absolute; inset:auto 10% 12%; display:grid; gap:6px; grid-template-rows:auto auto 0fr; transition:grid-template-rows .32s ease}
+.shot-label {font:11px monospace;text-transform:uppercase;letter-spacing:.09em;color:#ff736a}
+.shot-title {font:550 clamp(18px,1.62vw,25px)/1.08 RFSpace,sans-serif; letter-spacing:-.03em; text-wrap:balance}
+.shot-text {overflow:hidden;font-size:14px;line-height:1.4;color:#ded6df;opacity:0;transition:opacity .25s}
+.shot-go {position:absolute;top:11%;right:10%;width:32px;height:32px;border:1px solid #ffffff42;display:grid;place-items:center;border-radius:9px;background:#100d16aa;transition:background .25s}
