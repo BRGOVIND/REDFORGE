@@ -72,3 +72,9 @@
   transform: none;
   transition: opacity .23s .14s, transform .3s .12s;
 }
+#forge-desktop-links a { position: relative; padding-block: 12px; }
+#forge-desktop-links a:is(:hover,[aria-current]) { color: #a11212 }
+#forge-desktop-links a:is(:hover,[aria-current])::after {
+  content: ''; height: 2px; background: currentColor; position: absolute; inset: auto 18% 6px;
+}
+#forge-desktop-links a:last-child { display: flex; align-items: center; gap: 6px; margin-left: auto }
