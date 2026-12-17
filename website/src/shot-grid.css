@@ -38,3 +38,10 @@
   .shot-grid {grid-template-columns:1fr;gap:14px;padding:0}
   .shot-grid .shot {--y:0px; --tilt:0deg;min-height:245px;max-height:330px}
 }
+@media(hover:none){
+  .shot .shot-body {grid-template-rows:auto auto 1fr;bottom:10%}
+  .shot .shot-text {opacity:1;font-size:13px}
+  .shot .shot-media img {opacity:.75}
+  .shot .shot-wash {background:linear-gradient(0deg,#0d0b12 10%,#100b13eb 48%,transparent)}
+}
+@media(prefers-reduced-motion:reduce){.shot,.shot *{transition:none!important}}
