@@ -122,4 +122,27 @@
       signs:plate.signs.map(([x,y])=>({x:left+x*scaleX,y:top+y*scaleY}))
     };
   }
+
+  // Etched edges sit inside the panes. The light catches one side of each fracture.
+  function fracture(i){
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.setAttribute('viewBox','0 0 100 60');
+    svg.setAttribute('preserveAspectRatio','none');
+    svg.setAttribute('aria-hidden','true');
+    const lines=[
+      'M36 0L28 7L29 11L19 18L24 24L21 28L26 36L24 48L30 60M19 18L14 17L10 13L0 11M19 18L32 20L37 17L44 18L55 12M24 24L13 30L13 36L4 42M28 7L23 6L21 0M19 18L16 8L9 0M24 48L19 52L16 60M32 20L35 24L34 29',
+      'M0 35L7 31L16 33L24 26L30 18L31 10L41 0M24 26L27 36L34 42L32 49L39 60M24 26L32 28L38 25L41 27L54 19L60 20M24 26L12 12L11 6L5 0M16 33L16 44L12 46L8 56M31 10L25 4L26 0M27 36L20 42L21 47',
+      'M0 5L17 17L27 16L36 23L38 28L45 28L55 36L62 34L65 37M36 23L41 10L39 6L44 0M36 23L30 33L31 40L28 47L32 60M30 33L22 31L16 35L13 34L6 40M36 23L45 18L50 11L66 6M38 28L40 39L47 47M27 16L27 8L21 0'
+    ];
+    for (const bright of [false,true]) {
+      const path=document.createElementNS(svg.namespaceURI,'path');
+      path.setAttribute('d',lines[i%3]);
+      path.setAttribute('fill','none');
+      path.setAttribute('stroke',bright?'#fff6cc':'#1d0805');
+      path.setAttribute('stroke-width',bright?'.56':'1.08');
+      path.setAttribute('transform',(i%2?'translate(100 0) scale(-1 1) ':'')+(bright?'translate(.8 .4)':''));
+      svg.append(path);
+    }
+    return svg;
+  }
 })();
