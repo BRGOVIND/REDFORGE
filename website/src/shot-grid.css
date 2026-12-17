@@ -15,3 +15,8 @@
   translate:0 var(--y); rotate:var(--tilt); transition:rotate .32s,translate .32s; isolation:isolate }
 .shot:nth-child(2n) { --flare:#eb497d }
 .shot:nth-child(3n) { --flare:#ff803e }
+.shot-media,.shot-wash { position:absolute; inset:2px 2px 4px; clip-path:var(--piece); background:#18151e }
+.shot-media img,.shot-media canvas {position:absolute; inset:0; width:100%; height:100%}
+.shot-media img {object-fit:cover;opacity:.52;transform-origin:var(--focus);transition:opacity 1.1s,transform 1.8s}
+.shot-media canvas {image-rendering:pixelated; opacity:1;transition:opacity .22s}
+.shot-wash {background:linear-gradient(0deg,#0d0b12 3%,#100b13da 32%,transparent 86%)}
