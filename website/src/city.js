@@ -250,6 +250,34 @@
         }
       };
       on(window,'scroll',scroll);
+
+      function resize(){
+        const width=screen.clientWidth, height=screen.clientHeight;
+        if(!width||!height)return;
+        const unit=Math.max(1,width/1250,height/850);
+        w=screen.width=round(width/unit);
+        h=screen.height=round(height/unit);
+        sx=width/w;
+        sy=height/h;
+        const plate=portrait.matches?tall:wide;
+        paintGlass(find('.rf-spill'),plate);
+        scene=skyline(plate,photo.offsetLeft/sx,photo.offsetTop/sy,photo.offsetWidth/sx,photo.offsetHeight/sy);
+        scene.signs.forEach(({x,y},i)=>{
+          labels[i].style.left=x*sx+'px';
+          labels[i].style.top=y*sy+'px';
+        });
+        scene.rooms.forEach(({x,y,w:rw,h:rh},i)=>{
+          const style=buttons[i].style;
+          const center=clamp(x*sx,22,width-22);
+          style.left=center+'px';
+          style.setProperty('--offset',x*sx-center+'px');
+          style.top=y*sy+'px';
+          style.setProperty('--w',rw*sx+14+'px');
+          style.setProperty('--h',rh*sy+14+'px');
+        });
+        place();
+        draw();
+      }
     }
   }
 })();
