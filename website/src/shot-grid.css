@@ -10,3 +10,8 @@
 .gallery-intro { display:flex; align-items:center; justify-content:space-between; gap: 2rem; flex-wrap:wrap }
 .gallery-intro p { max-width:48ch; margin:0 }
 .gallery-intro strong { display:block; color:#f6ede9; font:400 clamp(23px,2vw,34px)/1.1 Circuit,sans-serif; text-transform:uppercase; margin-top:.65rem;color:#ff6b62 }
+.shot { --flare:#ff4239; position:relative; width:100%; aspect-ratio:1.48; min-height:258px; text-align:left; overflow:hidden;
+  clip-path:var(--piece); background:linear-gradient(140deg,#635768,#241d2c 64%,#542b37);
+  translate:0 var(--y); rotate:var(--tilt); transition:rotate .32s,translate .32s; isolation:isolate }
+.shot:nth-child(2n) { --flare:#eb497d }
+.shot:nth-child(3n) { --flare:#ff803e }
