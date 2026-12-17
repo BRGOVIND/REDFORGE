@@ -52,3 +52,16 @@
 .thermo:not(.is-expanded) .forge-flame { fill: #ff5249 }
 .is-scrolled:not(.is-expanded) .thermo-home { visibility: hidden }
 .thermo.is-expanded .thermo-home { left: 17px }
+#forge-desktop-links {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: clamp(14px, 2.45vw, 38px);
+  padding: 0 20px 0 24%;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-4px);
+  font: 500 14px RFSpace, sans-serif;
+  letter-spacing: -.025em;
+}
+.thermo-home { z-index: 1 }
