@@ -86,3 +86,9 @@ rf-city { background: linear-gradient(#08080d,#0b0a10) }
   position:fixed;content:'';inset:0 0 auto;height:76px;z-index:41;pointer-events:none;
   background:linear-gradient(#0b0a10fa 0 48%,transparent);
 }
+@media(max-width:759px) {
+  .landing-night .rf-controls { transition:opacity .2s }
+  .landing-night:has(.thermo.is-scrolled) .rf-controls { opacity:var(--hint-opacity,1) }
+}
+
+.landing-night #product-tour { border-top:0;background:var(--paper) }
