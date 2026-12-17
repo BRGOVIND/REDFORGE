@@ -83,3 +83,12 @@
   #forge-desktop-links a:last-child { margin: 0 }
   #forge-desktop-links a:last-child span { display: none }
 }
+@media(max-width: 600px) {
+  .thermo { --span: min(52vw,230px); left: 0; transition: left var(--timing), width var(--timing) }
+  .thermo:not(.is-expanded):not(.is-scrolled) { left: 18vw }
+  .thermo:not(.is-expanded):not(.is-scrolled) .thermo-home { left: calc(50% - 64vw) }
+  .thermo.is-expanded .thermo-home { left: 8px }
+  .thermo.is-expanded .forge-word { display: none }
+  #forge-desktop-links { padding: 0 11px 0 36px; font-size: clamp(10px,3.05vw,13px); }
+  #forge-desktop-links a { padding-inline: 1px }
+}
