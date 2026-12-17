@@ -1,0 +1,13 @@
+.forge-nav { pointer-events: none }
+.thermo {
+  --span: min(316px, 40vw);
+  --timing: .48s cubic-bezier(.2,.8,.2,1);
+  width: var(--span);
+  height: 48px;
+  position: relative;
+  margin: 7px auto 0;
+  pointer-events: auto;
+  transition: width var(--timing);
+}
+.is-forging .thermo { pointer-events: none }
+.thermo.is-expanded { width: min(832px, 96vw) }
