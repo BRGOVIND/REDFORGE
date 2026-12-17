@@ -56,3 +56,8 @@
   .role-row[aria-pressed=true] em {animation:star-reveal .17s .32s linear both}
   @keyframes star-reveal {from{opacity:0}to{opacity:1}}
 }
+@media(max-width:960px){
+  .atlas-inner,#security .atlas-inner {gap:5%;grid-template-columns:1fr 1fr}
+  .role-row span {max-width:100%}
+  .chart button span {font-size:11px}
+}
