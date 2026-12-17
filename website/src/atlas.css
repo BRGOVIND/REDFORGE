@@ -18,3 +18,11 @@
 .chart button {position:absolute;transform:translate(-50%,-50%);width:44px;height:44px;display:grid;place-items:center;
   color:#c2bcca;font-size:clamp(12px,1.05vw,18px);font-weight:500}
 .chart button span {position:absolute;top:80%;width:max-content;text-shadow:0 0 5px #100b13,0 0 5px #100b13;padding:0 .15em}
+.chart button::before,.chart button::after {content:'';grid-area:1/1}
+.chart button::before {width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 7px 2px #ffe5c673,0 0 22px 4px #ff443848}
+.chart button::after {width:23px;height:23px;background:#fff7ea;clip-path:polygon(50% 0,54% 43%,100% 50%,55% 56%,50% 100%,45% 56%,0 50%,45% 44%);transition:scale .35s}
+.chart button[aria-pressed=true] {color:#ff776b}
+.chart button[aria-pressed=true]::after {scale:1.6}
+.chart button[aria-pressed=true]::before {box-shadow:0 0 9px 6px #ff6356,0 0 25px 15px #f739264f}
+.chart button:nth-of-type(odd) span,#security .chart button:nth-of-type(2) span {top:auto;bottom:81%}
+.chart button:nth-of-type(5) span {top:81%;bottom:auto}
