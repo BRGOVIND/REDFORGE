@@ -180,3 +180,12 @@ rf-city .rf-hint i { background: #ffdc66; width: 6px; height: 12px; margin-right
 rf-city .rf-step button { pointer-events:auto; font: 22px RFSpace, sans-serif; border: 1px solid #fff6; border-radius: 50%; width: 40px; height: 40px }
 rf-city .rf-step button:hover { background: #fff2 }
 rf-city .rf-step output { min-width: 4.6em; text-align: center }
+@container (max-aspect-ratio: 11/10) or (width < 760px) {
+  rf-city .rf-copy { top: max(63px, 10cqh) }
+  rf-city h1 { font-size: min(10.75cqw,8.35cqh) }
+  rf-city .rf-step { gap: 7px }
+  rf-city .rf-hint { font-size: 13px; gap: 8px }
+}
+@container (width < 540px) {
+  rf-city .rf-step output { display: none }
+}
