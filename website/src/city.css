@@ -82,3 +82,7 @@ rf-city .rf-signs {position:absolute;inset:0;pointer-events:none}
   .rf-signs span:nth-child(5) b:last-child {animation-delay:-4s}
   @keyframes bad-contact {0%,69%,78%,93%{opacity:1}68%,76%,92%{opacity:.18}77%{opacity:.53}}
 }
+@media(max-aspect-ratio:1/1){
+  rf-city .rf-photo {inset:auto -2% 0; height:104%}
+  rf-city .rf-signs span {font-size:clamp(8px,2.16cqw,15px);letter-spacing:.04em}
+}
