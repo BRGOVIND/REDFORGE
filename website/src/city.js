@@ -324,6 +324,22 @@
           ctx.fillStyle=glow;
           ctx.fillRect(x-radius,y-radius,radius*2,radius*2);
         });
+        // A soft white inspection beam trails the real pointer. Room hit tests stay instant.
+        ctx.globalCompositeOperation='source-over';
+
+        if(light.alpha && !paused) {
+          const radius=Math.min(w*.149,h*.129);
+          ctx.globalCompositeOperation='screen';
+          ctx.globalAlpha=light.alpha;
+          const spot=ctx.createRadialGradient(light.x,light.y,0,light.x,light.y,radius);
+          spot.addColorStop(0,'#fffefa73');
+          spot.addColorStop(.2,'#fffffd40');
+          spot.addColorStop(.55,'#eeeefe14');
+          spot.addColorStop(1,'#fffffe00');
+          ctx.fillStyle=spot;
+          ctx.fillRect(light.x-radius,light.y-radius,2*radius,2*radius);
+          ctx.globalAlpha=1;
+        }
         ctx.restore();
       }
     }
