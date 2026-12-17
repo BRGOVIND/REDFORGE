@@ -78,3 +78,8 @@
   content: ''; height: 2px; background: currentColor; position: absolute; inset: auto 18% 6px;
 }
 #forge-desktop-links a:last-child { display: flex; align-items: center; gap: 6px; margin-left: auto }
+@media(max-width: 780px) {
+  #forge-desktop-links { padding: 0 12px 0 135px; font-size: 13px; gap: 0; justify-content: space-between }
+  #forge-desktop-links a:last-child { margin: 0 }
+  #forge-desktop-links a:last-child span { display: none }
+}
