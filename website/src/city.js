@@ -177,6 +177,33 @@
       const mouse = matchMedia('(hover: hover)').matches;
       const instruction = mouse ? 'Hover over a lit window' : 'Tap a lit window';
       hint.textContent = instruction;
+
+      function place() {
+        if(active<0) return;
+        const room=scene.rooms[active], x=room.x*sx, y=room.y*sy;
+        const cw=card.offsetWidth, ch=card.offsetHeight;
+        const gap=room.w*sx/2+14;
+        const beside=x+gap+cw+12<w*sx ? x+gap : x-gap-cw>=12 ? x-gap-cw : null;
+        card.style.left=clamp(beside ?? x-cw/2,10,w*sx-cw-10)+'px';
+        card.style.top=clamp(beside===null ? y-ch-30 : y-ch*.55,10,h*sy-ch-72)+'px';
+      }
+      function show(index, pin=false) {
+        if(active>=0) buttons[active].setAttribute('aria-pressed','false');
+        active=index;
+        pinned=pin;
+        card.hidden=index===-1;
+        hint.textContent=pin ? (mouse ? 'Press Esc to close' : 'Tap outside to close') : instruction;
+        find('output').textContent=(index<0?'–':number(index+1))+' / '+number(examples.length);
+        if(index>=0){
+          last=index;
+          const {issue,detail}=examples[index];
+          buttons[index].setAttribute('aria-pressed','true');
+          find('.rf-detail strong').textContent=issue;
+          find('.rf-detail p').textContent=detail;
+          place();
+        }
+        if(!frame && scene) draw();
+      }
     }
   }
 })();
