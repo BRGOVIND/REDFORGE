@@ -11,3 +11,16 @@
 }
 .is-forging .thermo { pointer-events: none }
 .thermo.is-expanded { width: min(832px, 96vw) }
+.thermo-trigger, .thermo-glass, .thermo nav { position: absolute; inset: 0; width: 100%; border-radius: 30px }
+.thermo-trigger { z-index: 1 }
+.is-expanded .thermo-trigger, .thermo-glass { pointer-events: none }
+.thermo-glass {
+  height: 15px;
+  margin-block: auto;
+  background: linear-gradient(#d1cabece, #fffcf2e6 52%, #b6ac9ed6);
+  box-shadow: 0 0 0 1px #776e6559, inset 0 1px 2px #fff, inset 0 -1px 2px #51463854, 0 5px 18px #0a07162b;
+  backdrop-filter: blur(18px);
+  transition: height var(--timing), opacity .35s;
+}
+.is-forging .thermo-glass { opacity: 0 }
+.is-expanded .thermo-glass { height: 42px }
