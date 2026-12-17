@@ -1,73 +1,156 @@
-import { useState } from 'react';
-import { cn } from '../lib/cn';
+import { useEffect, useRef, useState } from 'react';
 
-const AUDIENCES = [
-  { k: 'AI Engineers', v: 'A single local workspace to discover models, engineer prompts, benchmark, evaluate, and ship, without stitching five tools together.' },
-  { k: 'ML Engineers', v: 'Manage datasets, fine-tune (experimental), track experiments, and compare results with real metrics and full lineage, on your own hardware.' },
-  { k: 'Researchers', v: 'Keep evaluation settings and results together. Use local runtimes to study model behaviour on your own hardware.' },
-  { k: 'Students', v: 'A hands-on way to learn the entire local-AI workflow, end to end, for free on a laptop.' },
-  { k: 'Security Engineers', v: 'Test supported local models against adversarial prompts, inspect the responses, and export findings for review.' },
-  { k: 'Developers & Hobbyists', v: 'Experiment with local models in a desktop workspace. Start with a small model that fits your machine.' },
+const audiences = [
+  ['AI Engineers', 'Run the same prompt on two models and compare their replies.'],
+  ['ML Engineers', 'Prepare a dataset and compare runs before and after a change.'],
+  ['Researchers', 'Keep the settings and raw answers together so you can repeat a test.'],
+  ['Students', 'Try a small model on your laptop and see what one word changes.'],
+  ['Security Engineers', 'Read the replies that failed a safety check and export the evidence.'],
+  ['Developers & Hobbyists', 'Find a model that fits your machine and test it on your own examples.'],
 ];
 
+// Sample the actual line breaks to land dots on the same letters as the selectable text.
+function ink(span: HTMLElement) {
+  const rect = span.getBoundingClientRect();
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.ceil(rect.width);
+  canvas.height = Math.ceil(rect.height);
+  const ctx = canvas.getContext('2d')!;
+  const style = getComputedStyle(span);
+  ctx.font = style.fontWeight + ' ' + style.fontSize + ' ' + style.fontFamily;
+  ctx.letterSpacing = style.letterSpacing==='normal' ? '0px' : style.letterSpacing;
+  ctx.textBaseline = 'middle';
+  const range = document.createRange();
+  for (const word of span.textContent!.matchAll(/\S+/g)) {
+    range.setStart(span.firstChild!, word.index!);
+    range.setEnd(span.firstChild!, word.index! + word[0].length);
+    const b = range.getBoundingClientRect();
+    ctx.fillText(word[0], b.x-rect.x, b.y-rect.y+b.height/2);
+  }
+  const pixels = ctx.getImageData(0,0,canvas.width,canvas.height).data;
+  const points: number[][] = [];
+  for(let y=0;y<canvas.height;y+=2) for(let x=0;x<canvas.width;x+=2) {
+    if (pixels[(y*canvas.width+x)*4+3]>78) points.push([x,y]);
+  }
+  return {rect, points};
+}
+
+function scatter(row: HTMLElement) {
+  const canvas = row.querySelector('canvas')!;
+  const ctx = canvas.getContext('2d')!;
+  const origin = ink(row.querySelector('span')!);
+  const end = ink(row.querySelector('em')!);
+  if (!origin.points.length || !end.points.length) return;
+  const rect = canvas.getBoundingClientRect();
+  canvas.width = Math.ceil(rect.width);
+  canvas.height = Math.ceil(rect.height);
+  const dots = end.points.slice(0,1500).map(([x,y],i) => {
+    const [sx,sy] = origin.points[(i*79)%origin.points.length];
+    return [origin.rect.x-rect.x+sx,origin.rect.y-rect.y+sy,end.rect.x-rect.x+x,end.rect.y-rect.y+y,
+      24*Math.sin(i*31),Math.random()*.2+.13*x/end.rect.width];
+  });
+  const start = performance.now();
+  let raf = 0;
+  ctx.fillStyle='#ff655d';
+  function draw(now: number) {
+    const time = (now-start)/585;
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    if (time>=1) return;
+    ctx.globalAlpha = Math.min(.9,(1-time)*4);
+    for(const [sx,sy,x,y,bend,delay] of dots) {
+      const t = Math.max(0,Math.min(1,(time-delay)/.55));
+      const ease = t*t*(3-2*t);
+      ctx.fillRect(sx+(x-sx)*ease,sy+(y-sy)*ease+bend*4*t*(1-t),1.6,1.6);
+    }
+    raf=requestAnimationFrame(draw);
+  }
+  raf=requestAnimationFrame(draw);
+  return () => {cancelAnimationFrame(raf);ctx.clearRect(0,0,canvas.width,canvas.height)};
+}
+
+function orbit(label: HTMLElement) {
+  const canvas=label.parentElement!.querySelector<HTMLCanvasElement>('.orbit')!;
+  const ctx=canvas.getContext('2d')!;
+  const {rect,points}=ink(label);
+  const view=canvas.getBoundingClientRect();
+  canvas.width=Math.ceil(view.width);
+  canvas.height=Math.ceil(view.height);
+  const cx=rect.left-view.left+rect.width/2, cy=rect.top-view.top+rect.height/2;
+  const particles=Array.from({length:Math.min(points.length,370)},()=>{
+    const [x,y]=points[Math.floor(Math.random()*points.length)];
+    return [x-rect.width/2,y-rect.height/2,Math.random()*6.28,Math.random()*.2,
+      (Math.random()>.5?1:-1)*(4+Math.random()*5),Math.random()*15];
+  });
+  let frame=0;
+  const start=performance.now();
+  function spin(now:number){
+    const elapsed=(now-start)/1550;
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    if(elapsed>=1) return;
+    ctx.fillStyle='#ff473c';
+    for(const [x,y,angle,delay,rate,extra] of particles){
+      const p=Math.max(0,Math.min(1,(elapsed-delay)/.8));
+      const arc=angle+p*rate, weight=Math.sin(p*Math.PI)**.65;
+      const dx=Math.cos(arc)*(rect.width*.52+extra),dy=Math.sin(arc)*(rect.height*.58+extra);
+      ctx.globalAlpha=Math.min(.95,p*10,(1-p)*12);
+      ctx.fillRect(cx+x+(dx-x)*weight,cy+y+(dy-y)*weight,1.8,1.8);
+    }
+    frame=requestAnimationFrame(spin);
+  }
+  frame=requestAnimationFrame(spin);
+  return ()=>{cancelAnimationFrame(frame);ctx.clearRect(0,0,canvas.width,canvas.height)};
+}
+
 export function BuiltFor() {
-  const [active, setActive] = useState(0);
-
+  const [active,setActive]=useState(-1);
+  const root=useRef<HTMLElement>(null);
+  const stopOrbit=useRef<(()=>void) | undefined>();
+  useEffect(()=>{
+    const container=root.current!;
+    const rows=Array.from(container.querySelectorAll('button'));
+    let raf=0;
+    function check(){
+      raf=0;
+      const rect=container.getBoundingClientRect();
+      if(rect.top>innerHeight || rect.bottom<0) return;
+      const aim=innerHeight*.49;
+      let nearest=0, gap=Infinity;
+      rows.forEach((row,i)=>{
+        const b=row.getBoundingClientRect();
+        const d=Math.abs(b.top+b.height/2-aim);
+        if(d<gap){nearest=i;gap=d}
+      });
+      setActive(nearest);
+    }
+    function schedule(){ if(!raf) raf=requestAnimationFrame(check); }
+    check();
+    window.addEventListener('scroll',schedule,{passive:true});
+    window.addEventListener('resize',schedule);
+    return ()=>{
+      window.removeEventListener('scroll',schedule);
+      window.removeEventListener('resize',schedule);
+      cancelAnimationFrame(raf);
+      stopOrbit.current?.();
+    };
+  },[]);
+  useEffect(()=>{
+    if(active<0 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    return scatter(root.current!.querySelector<HTMLElement>('[aria-pressed=true]')!);
+  },[active]);
+  function circle(label:HTMLElement){
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    stopOrbit.current?.();
+    stopOrbit.current=orbit(label);
+  }
   return (
-    <section className="relative border-t border-steel-800 py-12 sm:py-14 lg:py-16">
-      <div className="mx-auto max-w-editorial px-6 sm:px-10">
-        <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
-          <div className="lg:col-span-7">
-            <ul className="flex flex-col">
-              {AUDIENCES.map((a, i) => (
-                <li key={a.k}>
-                  <button
-                    onClick={() => setActive(i)}
-                    aria-pressed={active === i}
-                    onMouseEnter={() => setActive(i)}
-                    onFocus={() => setActive(i)}
-                    className={cn(
-                      'focus-ring group flex w-full items-center gap-5 border-b border-steel-800 py-5 text-left transition-all duration-500 ease-forge sm:py-6',
-                      active === i ? 'pl-4' : 'pl-0'
-                    )}
-                  >
-                    <span
-                      className={cn(
-                        'display text-[26px] leading-tight transition-colors duration-500 sm:text-5xl',
-                        active === i ? 'text-bone' : 'text-steel-500'
-                      )}
-                    >
-                      {a.k}
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="lg:col-span-5 lg:pt-6">
-            <div className="sticky top-32 border-l border-steel-700 pl-8">
-              <div className="relative min-h-[140px]">
-                {AUDIENCES.map((a, i) => (
-                  <p
-                    key={a.k}
-                    aria-hidden={active !== i}
-                    className="absolute inset-0 text-[18px] leading-relaxed text-steel-200"
-                    style={{
-                      opacity: active === i ? 1 : 0,
-                      transform: active === i ? 'none' : 'translateY(10px)',
-                      transition: 'opacity 500ms ease, transform 500ms cubic-bezier(0.16,1,0.3,1)',
-                      pointerEvents: active === i ? 'auto' : 'none',
-                    }}
-                  >
-                    {a.v}
-                  </p>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+    <section id="capabilities" ref={root} aria-label="Who uses RedForge" className="roles">
+      {audiences.map(([title,copy],i)=>(
+        <button key={title} className="role-row focus-ring" aria-pressed={active===i}
+          onFocus={()=>setActive(i)} onClick={()=>setActive(i)}>
+          <span onPointerEnter={e=>{if(e.pointerType==='mouse')circle(e.currentTarget)}}>{title}</span>
+          <em>{copy}</em><canvas aria-hidden="true"/><canvas className="orbit" aria-hidden="true"/>
+        </button>
+      ))}
     </section>
   );
 }
