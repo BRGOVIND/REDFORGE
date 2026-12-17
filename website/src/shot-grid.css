@@ -25,3 +25,11 @@
 .shot-title {font:550 clamp(18px,1.62vw,25px)/1.08 RFSpace,sans-serif; letter-spacing:-.03em; text-wrap:balance}
 .shot-text {overflow:hidden;font-size:14px;line-height:1.4;color:#ded6df;opacity:0;transition:opacity .25s}
 .shot-go {position:absolute;top:11%;right:10%;width:32px;height:32px;border:1px solid #ffffff42;display:grid;place-items:center;border-radius:9px;background:#100d16aa;transition:background .25s}
+.shot[data-open=true] {translate:0 calc(var(--y) - 4px); rotate:0deg; z-index:2; background:var(--flare)}
+.shot[data-open=true] .shot-go {background:var(--flare);color:#120812}
+.shot[data-open=true] .shot-media canvas {opacity:1}
+.shot[data-open=true] .shot-media img {opacity:1;transform:scale(1.025)}
+.shot[data-open=true] .shot-wash {background:linear-gradient(0deg,#0d0a11 10%,#0d0a11ec 44%,#0d0a1100 86%)}
+.shot[data-open=true] .shot-body {grid-template-rows:auto auto 1fr}
+.shot[data-open=true] .shot-text {opacity:1;transition-delay:.11s}
+.shot:focus-visible[data-open=true] {background:white}
