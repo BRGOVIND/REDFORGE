@@ -32,3 +32,10 @@
     repeating-linear-gradient(90deg,#594f4866 0 1px,transparent 1px 40px);
   transition: opacity .2s, height .3s;
 }
+.thermo-scale::before, .thermo-scale::after, .thermo-scale span { content: ''; position: absolute }
+.thermo-scale::before { inset: auto auto -1px -10px; width: 9px; height: 9px; border-radius: 50%; background: radial-gradient(circle at 38% 32%, #ff7664, #bd1b1b 50%,#800b0b) }
+.thermo-scale::after, .thermo-scale span { bottom: 0; left: -3px; height: 2px; background: #b11414; border-radius: 10px }
+.thermo-scale::after { width: 10px }
+.thermo-scale span { width: 100%; transform-origin: left }
+.is-expanded .thermo-scale { height: 3px; top: 2px; opacity: .6; left: 22px; right: 22px }
+.is-expanded .thermo-scale::before, .is-expanded .thermo-scale::after { display: none }
