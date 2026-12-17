@@ -135,3 +135,19 @@ rf-city .rf-room {
   height: max(44px,var(--h));
   color: #ffec95;
 }
+rf-city .rf-room[aria-pressed=true]::after, rf-city .rf-room:focus-visible::after {
+  content: "";
+  position: absolute;
+  translate: var(--offset) 0;
+  width: var(--w);
+  height: var(--h);
+  background: linear-gradient(currentColor 0 0) top left,
+              linear-gradient(currentColor 0 0) top right,
+              linear-gradient(currentColor 0 0) bottom left,
+              linear-gradient(currentColor 0 0) bottom right;
+  background-size: 7px 7px;
+  background-repeat: no-repeat;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  padding: 2px;
+}
