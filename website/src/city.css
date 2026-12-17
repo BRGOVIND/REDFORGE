@@ -75,3 +75,10 @@ rf-city .rf-signs {position:absolute;inset:0;pointer-events:none}
 .rf-signs span:nth-child(5){flex-direction:column;transform:translate(-50%,-50%) skewY(-6deg);
   border-left:2px solid #864339;border-right:2px solid #341b1b;box-shadow:-.25em .12em #120d0d,0 0 1em #f2181b52;
   line-height:1.14;padding:.4em .23em;letter-spacing:0;text-align:center;background:#260d12}
+.rf-signs span:nth-child(1) b:nth-child(4),.rf-signs span:nth-child(5) b:nth-child(3){opacity:.45;text-shadow:none}
+.rf-signs span:nth-child(3) b:nth-child(2){opacity:.49}
+@media(prefers-reduced-motion:no-preference){
+  .rf-signs span:nth-child(2) b:nth-child(3),.rf-signs span:nth-child(5) b:last-child {animation:bad-contact 8.3s infinite steps(1)}
+  .rf-signs span:nth-child(5) b:last-child {animation-delay:-4s}
+  @keyframes bad-contact {0%,69%,78%,93%{opacity:1}68%,76%,92%{opacity:.18}77%{opacity:.53}}
+}
