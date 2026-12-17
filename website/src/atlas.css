@@ -99,3 +99,10 @@
   .atlas-note p {font-size:13px}
   .atlas .chart {max-width:90svh}
 }
+
+.role-row span,.role-row em {width:fit-content;grid-row:1}
+.role-row:nth-child(even) span {grid-column:2;justify-self:end;text-align:right}
+.role-row:nth-child(even) em {grid-column:1;justify-self:end;text-align:right}
+.role-row .orbit {left:0;width:100%}
+.role-row span {max-width:100%}
+.role-row em {text-wrap:pretty}
