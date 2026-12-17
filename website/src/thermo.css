@@ -46,3 +46,9 @@
   left: calc(50% - 46vw);
   transition: left var(--timing), opacity .2s;
 }
+.thermo:not(.is-expanded):not(.is-scrolled) .forge-word { color: #fff5e7 }
+.thermo:not(.is-expanded) .forge-word span { color: #ff635b }
+.thermo:not(.is-expanded) .forge-nav-logo svg path:not(.forge-flame) { stroke: #e7dacd }
+.thermo:not(.is-expanded) .forge-flame { fill: #ff5249 }
+.is-scrolled:not(.is-expanded) .thermo-home { visibility: hidden }
+.thermo.is-expanded .thermo-home { left: 17px }
