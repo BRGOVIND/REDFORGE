@@ -126,3 +126,12 @@ rf-city h1 {
   margin: 0;
 }
 rf-city h1 span { color: #ff5951 }
+rf-city .rf-room {
+  position: absolute;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+  transform: translate(-50%,-50%);
+  width: max(44px,var(--w));
+  height: max(44px,var(--h));
+  color: #ffec95;
+}
