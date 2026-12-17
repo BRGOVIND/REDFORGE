@@ -43,4 +43,32 @@
     signs:[[137,549],[316,745],[513,868],[685,699],[833,780]],
     beacons:[[68,514],[200,579],[414,556],[538,667],[796,514],[819,579],[664,717],[725,717]]
   };
+  // Static light pass in source coordinates. Repaint only when the plate changes.
+  function paintGlass(canvas,plate) {
+    if(canvas.width===plate.width) return;
+    canvas.width=plate.width;
+    canvas.height=plate.height;
+    const ctx=canvas.getContext('2d');
+    const mobile=plate===tall;
+    ctx.globalCompositeOperation='lighter';
+    function glow(x,y,w,h,color) {
+      ctx.save();
+      ctx.translate(x,y);
+      ctx.scale(w,h);
+      const g=ctx.createRadialGradient(0,0,0,0,0,1);
+      g.addColorStop(0,color);
+      g.addColorStop(1,'transparent');
+      ctx.fillStyle=g;
+      ctx.fillRect(-1,-1,2,2);
+      ctx.restore();
+    }
+    function strip(x,y,w,h,color) {
+      ctx.fillStyle=color;
+      ctx.fillRect(x,y,w,h);
+    }
+    // Local spill from each tube sign, warm sodium on the scaffold, cold on Llama.
+    plate.signs.forEach(([x,y],i)=>{
+      glow(x,y,i===4?64:105,i===4?129:52,['#fa38133e','#ff631445','#8ed5ff30','#ff43193a','#fd24104f'][i]);
+    });
+  }
 })();
