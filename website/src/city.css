@@ -86,3 +86,13 @@ rf-city .rf-signs {position:absolute;inset:0;pointer-events:none}
   rf-city .rf-photo {inset:auto -2% 0; height:104%}
   rf-city .rf-signs span {font-size:clamp(8px,2.16cqw,15px);letter-spacing:.04em}
 }
+rf-city .rf-room svg {position:absolute;pointer-events:none;translate:var(--offset) 0;width:calc(var(--w) - 14px);height:calc(var(--h) - 14px);opacity:.38}
+rf-city .rf-room[aria-pressed=true] svg {opacity:.8}
+@media(min-aspect-ratio:1/1) and (min-width:760px) {
+  rf-city {min-height:max(530px,49vw)}
+}
+rf-city::after {
+  content: "";
+  z-index: -1;
+  background:linear-gradient(transparent 78%,#0b0a1014 87%,#0b0a10 100%);
+}
