@@ -70,5 +70,20 @@
     plate.signs.forEach(([x,y],i)=>{
       glow(x,y,i===4?64:105,i===4?129:52,['#fa38133e','#ff631445','#8ed5ff30','#ff43193a','#fd24104f'][i]);
     });
+    // Distorted vertical reflections, split at floor slabs and mullions.
+    function reflection(x,w,floors) {
+      floors.forEach(([y,h],i)=>{
+        const dx=x+sin(4*i+x)*w*.24;
+        const strength=.26+.18*sin(i*2+x);
+        ctx.globalAlpha=strength;
+        glow(dx,y+h/2,2.6*w,h*.86,'#fe1e0b6f');
+        strip(dx,y,w*.52,h,'#ff1d123f');
+        strip(dx+1,y+1,1,h*.85,'#ff84699a');
+        strip(dx+w,y+2,1,h*.92,'#ff503082');
+        for(let j=0;j<h;j+=4) strip(dx,y+j,w*.54,1,'#ff38294a');
+        strip(dx-w/2,y+h,w*1.5,1,'#ff734c87');
+      });
+      ctx.globalAlpha=1;
+    }
   }
 })();
