@@ -1,0 +1,8 @@
+@font-face { font-family: Block; src: url("/Block.woff") format("woff"); font-display: swap }
+@font-face { font-family: Circuit; src: url("/Circuit.woff") format("woff"); font-display: swap }
+:root { color-scheme: dark; --paper: #0b0a10; --milk: #f2eee9; --signal: #fc504c; --copy: #b9b3bf }
+html,body,.landing-night { background: var(--paper); color: var(--milk); font-family: RFSpace, sans-serif }
+html { scrollbar-color: #cc302e var(--paper) }
+html::-webkit-scrollbar-track { background: var(--paper) }
+html::-webkit-scrollbar-thumb { border-color: var(--paper) }
+.landing-night { isolation: isolate }
