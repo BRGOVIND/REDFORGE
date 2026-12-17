@@ -13,3 +13,8 @@
 .atlas-note {margin-top:2rem;min-height:9em;max-width:42ch}
 .atlas-note h3 {font-size:clamp(22px,2vw,37px);font-weight:550;letter-spacing:-.035em;color:var(--signal)}
 .atlas-note p,.landing-night #local p {font-size:clamp(16px,1.14vw,21px);line-height:1.55; color:var(--copy);margin-top:10px}
+.chart {aspect-ratio:5/3;position:relative;background:radial-gradient(ellipse at center,#52334339,transparent 70%)}
+.chart svg {position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.chart button {position:absolute;transform:translate(-50%,-50%);width:44px;height:44px;display:grid;place-items:center;
+  color:#c2bcca;font-size:clamp(12px,1.05vw,18px);font-weight:500}
+.chart button span {position:absolute;top:80%;width:max-content;text-shadow:0 0 5px #100b13,0 0 5px #100b13;padding:0 .15em}
