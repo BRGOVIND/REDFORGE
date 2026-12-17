@@ -18,3 +18,11 @@
 }
 .download-orb:is(:hover,:focus-visible)::after { opacity:1 }
 .download-orb:is(:hover,:focus-visible) canvas { scale:1.08 }
+@media (min-width:760px) and (max-width:1420px) {
+  .download-orb { width:95px; height:95px }
+
+}
+@media (max-width:759px) {
+  .download-orb { width:62px; height:62px }
+  .thermo.is-scrolled:not(.is-expanded) { left: 0 }
+}
