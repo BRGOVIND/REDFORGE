@@ -342,6 +342,48 @@
         }
         ctx.restore();
       }
+      const start=()=>{
+        cancelAnimationFrame(frame);
+        frame=0;
+        previous=0;
+        if(!visible || !scene)return;
+        if(paused){
+          draw();
+          return;
+        }
+        frame=requestAnimationFrame(tick);
+      };
+      let lastDraw=0;
+      function tick(now){
+        const dt=previous?Math.min(70,now-previous):16;
+        previous=now;
+        clock+=dt;
+        const catchUp=1-Math.exp(-dt/155);
+        light.x+=(light.tx-light.x)*catchUp;
+        light.y+=(light.ty-light.y)*catchUp;
+        light.alpha+=((light.on?1:0)-light.alpha)*catchUp;
+        if(!light.on && light.alpha<.01) light.alpha=0;
+        const tracking=light.on && Math.abs(light.x-light.tx)+Math.abs(light.y-light.ty)>.3;
+        if (tracking || now-lastDraw>32) { draw(); lastDraw=now; }
+        frame=requestAnimationFrame(tick);
+      }
+      const preference=()=>{paused=reduced.matches;start()};
+      on(reduced,'change',preference);
+      preference();
+      const sizeObserver=new ResizeObserver(()=>{resize();start()});
+      const viewObserver=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;start()});
+      sizeObserver.observe(this);
+      sizeObserver.observe(photo);
+      on(portrait,'change',resize);
+      viewObserver.observe(this);
+      this.dispose=()=>{
+        cancelAnimationFrame(frame);
+        sizeObserver.disconnect();
+        viewObserver.disconnect();
+        events.abort();
+      };
     }
+    disconnectedCallback(){ this.dispose?.() }
   }
+  if (!customElements.get('rf-city')) customElements.define('rf-city', ModelCity);
 })();
