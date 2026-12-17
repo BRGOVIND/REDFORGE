@@ -39,3 +39,10 @@
 .thermo-scale span { width: 100%; transform-origin: left }
 .is-expanded .thermo-scale { height: 3px; top: 2px; opacity: .6; left: 22px; right: 22px }
 .is-expanded .thermo-scale::before, .is-expanded .thermo-scale::after { display: none }
+.thermo nav { display: flex; align-items: center; pointer-events: none }
+.thermo .thermo-home {
+  position: absolute;
+  pointer-events: auto;
+  left: calc(50% - 46vw);
+  transition: left var(--timing), opacity .2s;
+}
