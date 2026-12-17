@@ -108,3 +108,12 @@ rf-city button {
   place-items: center;
 }
 rf-city button:focus-visible { outline: 3px solid currentColor; outline-offset: 4px }
+rf-city .rf-controls {
+  position: absolute;
+  pointer-events:none;
+  left: var(--edge);
+  right: var(--edge);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
