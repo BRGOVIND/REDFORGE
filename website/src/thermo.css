@@ -24,3 +24,11 @@
 }
 .is-forging .thermo-glass { opacity: 0 }
 .is-expanded .thermo-glass { height: 42px }
+.thermo-scale {
+  position: absolute;
+  inset: 3px 12px auto 14px;
+  height: 8px;
+  background: repeating-linear-gradient(90deg,#594f485e 0 1px,transparent 1px 8px) top left/100% 4px no-repeat,
+    repeating-linear-gradient(90deg,#594f4866 0 1px,transparent 1px 40px);
+  transition: opacity .2s, height .3s;
+}
