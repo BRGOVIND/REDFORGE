@@ -83,3 +83,11 @@
   .gallery-intro {gap:5%;flex-wrap:nowrap}
   .gallery-intro p {width:44%;font-size:clamp(15px,1.23vw,20px)}
 }
+
+@media(max-height:650px) {
+  .atlas-pin {padding-block:62px 16px}
+  .atlas-note {margin-top:12px;min-height:7em}
+  .atlas-note p {font-size:14px;line-height:1.4}
+  .atlas-copy h2,.landing-night #how h2 {font-size:min(5.7vw,32px)}
+  .atlas .chart {max-width:min(100%,108svh);margin:auto}
+}
