@@ -3,3 +3,10 @@
   .landing-night rf-city h1 {font-size:min(5.95cqw,5.4cqh)}
 }
 .landing-night main > :is(section,details), .landing-night footer {padding-inline:clamp(72px,7.8vw,148px)}
+.atlas {--step-length:clamp(165px,26svh,290px);scroll-margin-top:-4.5rem}
+.atlas-pin {position:sticky;top:0;display:grid;align-items:center;min-height:100svh;padding-block:64px 36px}
+.atlas-pin .atlas-inner {width:100%}
+.atlas-inner {margin:auto;max-width:1280px;display:grid;grid-template-columns:1.26fr 1fr;align-items:center;gap:8%}
+#how .atlas-copy {order:1}
+#security .atlas-inner {grid-template-columns:1fr 1.26fr}
+.atlas-copy h2 {text-wrap:balance}
