@@ -145,4 +145,38 @@
     }
     return svg;
   }
+
+  class ModelCity extends HTMLElement {
+    connectedCallback() {
+      const find = s => this.querySelector(s);
+      const screen = find(':scope > canvas'), ctx = screen.getContext('2d');
+      const photo=find('.rf-photo');
+      const portrait=matchMedia('(max-aspect-ratio: 1/1)');
+      const labels=models.map(([name])=>{
+        const el=document.createElement('span');
+        for(const char of name) {
+          const tube=document.createElement('b');
+          tube.textContent=char;
+          el.append(tube);
+        }
+        return el;
+      });
+      find('.rf-signs').replaceChildren(...labels);
+      const layer = find('.rf-rooms'), card = find('.rf-finding');
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+      const events = new AbortController();
+      const on = (el,type,fn) => el.addEventListener(type,fn,{signal:events.signal});
+      let w,h,sx,sy,scene,frame,previous,clock=0,active=-1,last=-1,pinned=false,visible=false,paused=false;
+      const light={x:0,y:0,tx:0,ty:0,alpha:0,on:false};
+      const buttons=[];
+      layer.replaceChildren();
+      card.hidden=true;
+      const examples = models.flatMap(([name,items])=>items.map(([issue,detail])=>({name,issue,detail})));
+      const number = n => String(n).padStart(2,'0');
+      const hint = find('.rf-hint span');
+      const mouse = matchMedia('(hover: hover)').matches;
+      const instruction = mouse ? 'Hover over a lit window' : 'Tap a lit window';
+      hint.textContent = instruction;
+    }
+  }
 })();
