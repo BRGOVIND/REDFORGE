@@ -45,6 +45,20 @@ import { renderSkyline } from './asciiSkyline.js';
     signs:[[137,549],[316,745],[513,868],[685,699],[833,780]],
     beacons:[[68,514],[200,579],[414,556],[538,667],[796,514],[819,579],[664,717],[725,717]]
   };
+  // Move pairs of lit panes to real floors on the same facade. Freeze the
+  // selection through resizes so an open example never changes buildings.
+  function portraitRooms() {
+    const floors=[
+      [694,752], [1076,1185], [936,1003], [1129,1234],
+      [921,1020], [1165,1261], [797,858], [1069,1159],
+      [811,871], [1054,1236]
+    ];
+    const windows=tall.windows.map(([x,,w,h],i)=>{
+      const choices=floors[i];
+      return [x,choices[Math.floor(Math.random()*choices.length)],w,h];
+    });
+    return {...tall,original:tall.windows,windows};
+  }
   // Static light pass in source coordinates. Repaint only when the plate changes.
   function paintGlass(canvas,plate) {
     if(canvas.width===plate.width) return;
@@ -154,7 +168,7 @@ import { renderSkyline } from './asciiSkyline.js';
       const screen = find(':scope > canvas'), ctx = screen.getContext('2d');
       const photo=find('.rf-photo');
       const portrait=matchMedia('(max-aspect-ratio: 4/5)');
-      const mobileScene=tall;
+      const mobileScene=portraitRooms();
       const image=find('.rf-photo img'), ascii=find('.rf-ascii');
       let scatter, selectedAt=-Infinity;
       const print=()=>{
