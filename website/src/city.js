@@ -272,11 +272,10 @@ import { renderSkyline } from './asciiSkyline.js';
 
       on(this,'click',e=>{if(!e.target.closest('button'))show(-1)});
       on(document,'keydown',e=>{if(active>=0 && e.key==='Escape')show(-1)});
-      let touching=false;
+      let touching=false, pageLeft=0, pageTop=0;
       const track=(e)=>{
-        const rect=this.getBoundingClientRect();
-        light.tx=(e.clientX-rect.left)/sx;
-        light.ty=(e.clientY-rect.top)/sy;
+        light.tx=(e.pageX-pageLeft)/sx;
+        light.ty=(e.pageY-pageTop)/sy;
         if(e.pointerType==='touch') { touching=true; return; }
         if (!light.alpha) {light.x=light.tx; light.y=light.ty}
         light.on=true;
@@ -378,6 +377,9 @@ import { renderSkyline } from './asciiSkyline.js';
           style.setProperty('--w',rw*sx+14+'px');
           style.setProperty('--h',rh*sy+14+'px');
         });
+        const box=screen.getBoundingClientRect();
+        pageLeft=box.left+scrollX;
+        pageTop=box.top+scrollY;
         place();
         draw();
       }
