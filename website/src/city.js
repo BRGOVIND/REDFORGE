@@ -180,6 +180,8 @@ import { renderSkyline } from './asciiSkyline.js';
       const screen = find(':scope > canvas'), ctx = screen.getContext('2d');
       const beacon=glowSprite(16,[[0,'#f5190c'],[1,'#fe1b0900']]);
       const roomLight=glowSprite(192,[[0,'#ffdc3080'],[.44,'#ffc11455'],[1,'#ff860000']]);
+      const mask=glowSprite(224,[[0,'#fff'],[.5,'#ffffff8a'],[1,'#ffffff00']]);
+      const spot=glowSprite(224,[[0,'#fffefa48'],[.2,'#fffffd27'],[.55,'#eeeefe14'],[1,'#fffffe00']]);
       const photo=find('.rf-photo');
       const portrait=matchMedia('(max-aspect-ratio: 4/5)');
       const mobileScene=portraitRooms();
@@ -237,6 +239,7 @@ import { renderSkyline } from './asciiSkyline.js';
         find('output').textContent=(index<0?'–':number(index+1))+' / '+number(examples.length);
         if(index>=0){
           last=index;
+          selectedAt=clock;
           const {issue,detail}=examples[index];
           buttons[index].setAttribute('aria-pressed','true');
           find('.rf-detail strong').textContent=issue;
@@ -329,6 +332,30 @@ import { renderSkyline } from './asciiSkyline.js';
         const t=clock/1000;
         ctx.clearRect(0,0,w,h);
         ctx.save();
+        // The beam moves printed characters only. Signs and room targets stay fixed.
+        const beam=active>=0 && (pinned || !mouse) ? scene.rooms[active] : light;
+        const intensity=beam===light ? (paused ? 0 : light.alpha) : .85;
+        const radius=Math.min(w*.16,h*.13);
+        const force=beam===light
+          ? (light.on ? Math.min(1,Math.hypot(light.tx-light.x,light.ty-light.y)/30) : 0)
+          : Math.max(0,1-(clock-selectedAt)/240);
+        scatter?.(clock,imageBox,beam,radius*.86,force,paused);
+        if(intensity>0 && ascii.dataset.plate) {
+          const {x,y}=beam;
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(x-radius,y-radius,radius*2,radius*2);
+          ctx.clip();
+          // Sample only the patch beneath the flashlight.
+          const [left,top,width,height]=imageBox;
+          const u=ascii.width/width, v=ascii.height/height;
+          ctx.drawImage(ascii,(x-radius-left)*u,(y-radius-top)*v,2*radius*u,2*radius*v,
+            x-radius,y-radius,2*radius,2*radius);
+          ctx.globalAlpha=intensity;
+          ctx.globalCompositeOperation='destination-in';
+          ctx.drawImage(mask,x-radius,y-radius,2*radius,2*radius);
+          ctx.restore();
+        }
         ctx.globalCompositeOperation='lighter';
         scene.beacons.forEach(({x,y},i)=>{
           const pulse=Math.max(0,sin(i+t*2.7))**6;
@@ -368,20 +395,10 @@ import { renderSkyline } from './asciiSkyline.js';
           ctx.drawImage(roomLight,x-glowX,y-glowY,2*glowX,2*glowY);
         });
         // A soft white inspection beam trails the real pointer. Room hit tests stay instant.
-        ctx.globalCompositeOperation='source-over';
-
-        if(light.alpha && !paused) {
-          const radius=Math.min(w*.149,h*.129);
+        if(intensity>0) {
           ctx.globalCompositeOperation='screen';
-          ctx.globalAlpha=light.alpha;
-          const spot=ctx.createRadialGradient(light.x,light.y,0,light.x,light.y,radius);
-          spot.addColorStop(0,'#fffefa73');
-          spot.addColorStop(.2,'#fffffd40');
-          spot.addColorStop(.55,'#eeeefe14');
-          spot.addColorStop(1,'#fffffe00');
-          ctx.fillStyle=spot;
-          ctx.fillRect(light.x-radius,light.y-radius,2*radius,2*radius);
-          ctx.globalAlpha=1;
+          ctx.globalAlpha=intensity;
+          ctx.drawImage(spot,beam.x-radius,beam.y-radius,2*radius,2*radius);
         }
         ctx.restore();
       }
