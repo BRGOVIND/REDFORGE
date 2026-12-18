@@ -218,7 +218,7 @@ export function AsciiCity() {
       frame = city?.paint(now) ? requestAnimationFrame(tick) : 0;
     }
     function move(e:PointerEvent) {
-      if (!city || reduced.matches || e.pointerType==='touch') return;
+      if (!city || reduced.matches) return;
       const box = canvas.getBoundingClientRect();
       if (e.clientY < box.top || e.clientY > box.bottom) return;
       if (city.scatter(e.clientX-box.left,e.clientY-box.top,performance.now()) && !frame) {
@@ -230,12 +230,14 @@ export function AsciiCity() {
       frame=0;
       city=undefined;
       resize.disconnect();
+      footer.removeEventListener('pointerdown',move);
       footer.removeEventListener('pointermove',move);
     }
     const resize = new ResizeObserver(() => { city=drawCity(canvas); });
     const visible = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) { stop(); return; }
       resize.observe(canvas);
+      footer.addEventListener('pointerdown',move,{passive:true});
       footer.addEventListener('pointermove',move,{passive:true});
     }, {rootMargin: '200px'});
     visible.observe(canvas);
