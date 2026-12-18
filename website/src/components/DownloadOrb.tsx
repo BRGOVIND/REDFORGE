@@ -92,40 +92,75 @@ export function DownloadOrb() {
         orb.style.pointerEvents='auto';
       }
     }
-    let raf=0, previous=0, lastPaint=0, nextDrift=0;
+    let raf=0, previous=0, lastPaint=0, settle=0;
     let width=0, height=0, size=0, x=0, y=0;
-    let driftX=.4, driftY=0, cursor=.52, pointerX=.5, lastScroll=scrollY, impulse=0;
-    let fixed=false, proximity=false;
-    let travelSinceDrift=0;
-    function randomize(now:number) {
-      driftX=Math.random();
-      driftY=Math.random()-.5;
-      nextDrift=now+1250+Math.random()*1650;
-      travelSinceDrift=0;
-    }
-    // Cache section boundaries, recalculating only when the document reflows.
-    const sections = Array.from(document.querySelectorAll<HTMLElement>('main > section, main > details, footer'));
-    let stops: {top:number;id:string}[]=[];
-    let current='', offset=0;
-    let roleCenters:number[]=[];
-    let crossing=false;
-    let side=false;
-    let desired=false;
-    function chooseSide() {
-      const at = scrollY + height*.46;
-      const old=current;
-      current='';
-      offset=0;
-      for (const stop of stops) {
-        if (at < stop.top) break;
-        current=stop.id;
-        offset=scrollY-stop.top;
+    let pressed=false, proximity=false, keyboard=false, resumeAt=0;
+    const phase=Math.random()*turn;
+    const sections=Array.from(document.querySelectorAll<HTMLElement>('main > section, main > details, footer'));
+    const hero=document.querySelector('rf-city')!;
+    let current='', leftSide=false;
+    let bounds={left:0,right:0,top:0,bottom:0};
+
+    // Choose a clear band once the page settles. Never measure layout in the animation loop.
+    function mobileBand() {
+      const pad=size/2+5;
+      const areas=Array.from(document.querySelectorAll(
+        'main h2, main h3, main p, main a, #download .scroll-reveal, .shot, .gallery-intro, .chart, .role-row span, .role-row[aria-pressed=true] em, #download button, #download li, summary, footer a, footer p, footer h2, .site-credits, .rf-controls, .rf-signs span, .rf-room, .rf-finding:not([hidden])'
+      ),el=>el.getBoundingClientRect()).filter(r=>r.bottom>0 && r.top<height && r.width);
+      let best=0;
+      // The compact header has a free corner even on a screen filled with cards.
+      const edge=leftSide ? pad : width-pad;
+      bounds={left:edge-3,right:edge+3,top:pad,bottom:pad+36};
+      for(let cy=58+pad;cy<=height-pad;cy+=18) {
+        const busy=areas.filter(r=>r.bottom>cy-pad && r.top<cy+pad).sort((a,b)=>a.left-b.left);
+        let start=0;
+        for(let i=0;i<=busy.length;i++) {
+          const end=busy[i]?.left ?? width;
+          const span=end-start-2*pad;
+          const score=span-Math.abs(cy-height*.43)*.08;
+          if(span>20 && score>best) {
+            best=score;
+            bounds={left:start+pad,right:end-pad,top:cy,bottom:cy};
+          }
+          if(i<busy.length) start=Math.max(start,busy[i].right);
+        }
       }
-      if(old!==current) nextDrift=0;
-      desired=current==='how' || current==='local' || current==='terminal';
-      if(current==='capabilities'){
-        const row=roleCenters.findIndex(center=>center>=scrollY+height*.49);
-        desired=(row<0?roleCenters.length-1:row)%2===1;
+      // Let the path rise and fall where there is room.
+      if(best>0) {
+        const cy=bounds.top;
+        const near=areas.filter(r=>r.right>bounds.left-pad && r.left<bounds.right+pad);
+        bounds.top=Math.max(62+pad,cy-54,...near.filter(r=>r.bottom<=cy).map(r=>r.bottom+pad));
+        bounds.bottom=Math.min(height-pad,cy+54,...near.filter(r=>r.top>=cy).map(r=>r.top-pad));
+      }
+    }
+
+    function locate() {
+      current='';
+      for (const el of sections) {
+        if(el.getBoundingClientRect().top>height*.46) break;
+        current=el.id || 'footer';
+      }
+      leftSide=current==='how'||current==='local'||current==='terminal';
+      if(current==='capabilities') {
+        const row=Array.from(document.querySelectorAll('.role-row')).findIndex(el=>el.getBoundingClientRect().bottom>height*.49);
+        leftSide=row%2===1;
+      }
+      const pad=size/2+6;
+      if(scrollY<48) {
+        const top=Math.max(pad+56,centerY-14);
+        const roof=hero.querySelector('.rf-signs span')!.getBoundingClientRect().top;
+        const bottom=Math.max(top,Math.min(height*.32,roof-pad));
+        // On wide phones the outer towers reach the header.
+        const inset=height<=500 && width>height ? .35 : .23;
+        bounds={left:width*inset,right:width*(1-inset),top,bottom};
+      } else if(width<760 || matchMedia('(pointer:coarse)').matches) {
+        mobileBand();
+      } else if((current==='how'||current==='security') && height>560) {
+        const left=leftSide ? .12 : .58;
+        bounds={left:width*left,right:width*(left+.30),top:pad+50,bottom:Math.max(pad+55,height*.21)};
+      } else {
+        const rail=Math.max(pad+8,(width-1280)/2-pad,width*(current==='local' ? .14 : .065));
+        bounds={left:leftSide?pad:width-rail,right:leftSide?rail:width-pad,top:pad+54,bottom:height-pad};
       }
     }
     function measure() {
@@ -134,16 +169,9 @@ export function DownloadOrb() {
       size=orb.offsetWidth;
       const box=heading.getBoundingClientRect();
       centerY=box.top+scrollY+box.height/2;
-      stops=sections.map(el=>({
-        top:el.getBoundingClientRect().top+scrollY,
-        id:el.id || 'footer',
-      }));
-      roleCenters=Array.from(document.querySelectorAll('.role-row'),row=>{
-        const box=row.getBoundingClientRect();
-        return box.top+scrollY+box.height;
-      });
-      chooseSide();
+      locate();
     }
+    let time=0;
     function animate(now:number) {
       const dt=Math.min(65,now-previous);
       previous=now;
@@ -153,99 +181,64 @@ export function DownloadOrb() {
         if(!still && now-start>=holdMs) raf=requestAnimationFrame(animate);
         return;
       }
-      const t=still?0:now/1000;
-      if((now>nextDrift || travelSinceDrift>height*.36) && !still) randomize(now);
-      const small=width<760;
-      const home=scrollY<48;
-      const atlas=current==='how' || current==='security';
-      const spread=.66*driftX+.12*pointerX+.11+.1*Math.sin(t*1.21);
-      const lane=small ? 32 : size*.55;
-      let inset=small ? size*.53+spread*width*.076 : size*.53 + spread*Math.max(width*.089-size*.5,(width-1290)/2);
-      let altitude=small ? lane : clamp(height*(.23+.51*cursor+driftY*.38)+impulse+Math.sin(t*1.45)*8,100,height-70);
-      if(home && !formed) {
-        inset=width/2;
-        altitude=centerY-scrollY;
-      } else if(home) {
-        if(small){
-          altitude=Math.min(height*.24,Math.max(142,height*.218))+driftY*height*.04;
-          inset=size*.59+spread*width*.58;
-        } else {
-          // The opening between the headline and the middle rooftop.
-          inset=width*(.355+spread*.258);
-          altitude=height*(.305+driftY*.039)+Math.sin(t)*4;
-        }
-      } else if(atlas && height>560 && offset>=-height*.18) {
-        // Drift above the chart, opposite the text. Follow the step along the map.
-        const walk=clamp(offset/(height*(current==='how'?1.82:1.3)),0,1);
-        if(!small) {
-          inset=width*(.105+.135*walk+.227*spread);
-          altitude=Math.max(size*.78,height*(.155+driftY*.112+.05*cursor));
-        } else {
-          inset=size*.53+spread*width*.08;
-        }
-      } else if(current==='local' && !small) {
-        inset=width*(.06+.111*spread);
-        altitude=clamp(height*(.46+.57*driftY)+impulse,108,height-size*.53);
-      } else if (current==='capabilities' && !small) {
-        inset=size*.51+spread*Math.max(0,width*.083-size*.88);
-      } else if(!current && !small) {
-        inset=size*.55+width*spread*.05;
-        altitude=height*(.16+.11*spread);
-
-      }
-      const destination=desired ? inset : width-inset;
-      // Return to an open lane before changing sides. Never teleport on scroll.
-      if(still || !x) {side=desired;crossing=false}
-      if(side!==desired) crossing=true;
-      if(crossing && y<lane+14) side=desired;
-      if(crossing && Math.abs(destination-x)<size*.38) crossing=false;
-      const targetX=side!==desired ? x : destination;
-      const targetY=crossing ? lane : altitude;
-      impulse*=Math.exp(-dt/400);
-      if(!fixed && !proximity) {
-        const follow=still||!x ? 1 : 1-Math.exp(-dt/(crossing ? 145 : 425));
-        x+=(targetX-x)*follow;
-        y+=(targetY-y)*follow;
+      if(!pressed && !keyboard && !proximity && now>=resumeAt) {
+        // The clock is independent of scroll distance and pointer position.
+        if(!still) time+=dt*.001;
+        const {left,right,top,bottom}=bounds;
+        const horizontal=.5+.37*Math.sin(time*.62+phase)+.13*Math.sin(time*1.43);
+        const vertical=.5+.36*Math.sin(time*.81)+.14*Math.cos(time*1.56+phase);
+        const forming=!formed && scrollY<48;
+        const targetX=forming ? width/2 : left+(right-left)*horizontal;
+        const targetY=forming ? centerY-scrollY : top+(bottom-top)*vertical;
+        const speed=width<760 ? 90 : 240;
+        const distance=Math.hypot(targetX-x,targetY-y);
+        const follow=still||!x ? 1 : Math.min(1-Math.exp(-dt/280),speed*dt/1000/Math.max(distance,1));
+        x=clamp(x+(targetX-x)*follow,size/2,width-size/2);
+        y=clamp(y+(targetY-y)*follow,size/2,height-size/2);
         orb.style.transform='translate3d('+(x-size/2)+'px,'+(y-size/2)+'px,0)';
       }
-      if(!lastPaint || (!still && now-lastPaint>=36)) { paint(ctx,t); lastPaint=now; }
+      if(!lastPaint || (!still && now-lastPaint>=36)) { paint(ctx,still?0:now/1000); lastPaint=now; }
       if(!still)raf=requestAnimationFrame(animate);
     }
     const reset=()=>{
       cancelAnimationFrame(raf);
+      const wasPortrait=height>width;
       measure();
-      if(x>width || y>height){fixed=false;proximity=false}
+      // Re-enter the sky immediately on rotation, clear of the room controls.
+      if(scrollY<48 && wasPortrait!==(height>width)) x=0;
+      proximity=false;
       animate(performance.now());
     };
     const pointer=(e:PointerEvent)=>{
       if(e.pointerType!=='mouse')return;
-      cursor=e.clientY/height;
-      pointerX=e.clientX/width;
       const distance=Math.hypot(e.clientX-x,e.clientY-y);
-      // Hold before the pointer reaches a particle. A wider release radius prevents jitter.
-      proximity=distance < size*(proximity ? 1.28 : .94);
+      proximity=distance < size*(proximity ? 1.16 : .8);
     };
     const scroll=()=>{
-      if(document.activeElement!==orb) fixed=false;
-      travelSinceDrift+=Math.abs(scrollY-lastScroll);
-      impulse=clamp(impulse+(scrollY-lastScroll)*.18,-76,76);
-      lastScroll=scrollY;
-      chooseSide();
-      if(reduced.matches)reset();
+      clearTimeout(settle);
+      settle=window.setTimeout(()=>{locate(); if(reduced.matches) reset();},140);
     };
-    const hold=()=>{fixed=true};
-    const release=()=>{fixed=false};
     const listeners=new AbortController();
     const opts={signal:listeners.signal,passive:true};
-    orb.addEventListener('pointerenter',hold,opts);
-    orb.addEventListener('pointerleave',release,opts);
-    orb.addEventListener('focus',hold,opts);
-    orb.addEventListener('blur',release,opts);
-    orb.addEventListener('click',()=>{release();proximity=false},opts);
-    document.documentElement.addEventListener('pointerleave',()=>{proximity=false;release()},opts);
+    orb.addEventListener('pointerdown',e=>{
+      pressed=true;
+      orb.setPointerCapture(e.pointerId);
+    },opts);
+    const release=()=>{
+      pressed=false;
+      resumeAt=performance.now()+260;
+    };
+    orb.addEventListener('lostpointercapture',release,opts);
+    orb.addEventListener('pointerup',release,opts);
+    orb.addEventListener('pointercancel',release,opts);
+    orb.addEventListener('focus',()=>{keyboard=orb.matches(':focus-visible')},opts);
+    orb.addEventListener('blur',()=>{keyboard=false},opts);
+    orb.addEventListener('click',()=>{keyboard=false;proximity=false;release()},opts);
+    document.documentElement.addEventListener('pointerleave',()=>{proximity=false},opts);
     window.addEventListener('pointermove',pointer,opts);
     window.addEventListener('resize',reset,opts);
     window.addEventListener('scroll',scroll,opts);
+    document.querySelector('#download')?.addEventListener('transitionend',scroll,opts);
     reduced.addEventListener('change',reset,opts);
     const layout=new ResizeObserver(reset);
     layout.observe(document.body);
@@ -253,6 +246,7 @@ export function DownloadOrb() {
     reset();
     return ()=>{
       clearTimeout(wake);
+      clearTimeout(settle);
       cancelAnimationFrame(raf);
       listeners.abort();
       layout.disconnect();
