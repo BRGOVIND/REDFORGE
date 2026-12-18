@@ -197,7 +197,7 @@ import { renderSkyline } from './asciiSkyline.js';
       const number = n => String(n).padStart(2,'0');
       const hint = find('.rf-hint span');
       const mouse = matchMedia('(hover: hover)').matches;
-      const instruction = mouse ? 'Hover over a lit window' : 'Tap a lit window';
+      const instruction = mouse ? 'Hover over a yellow window' : 'Tap a yellow window';
       hint.textContent = instruction;
 
       function place() {
