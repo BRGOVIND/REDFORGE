@@ -1,3 +1,5 @@
+import { renderSkyline } from './asciiSkyline.js';
+
 (() => {
   // Each pair belongs to one tower. These are teaching examples, not evaluation data.
   const models = [
@@ -152,6 +154,12 @@
       const screen = find(':scope > canvas'), ctx = screen.getContext('2d');
       const photo=find('.rf-photo');
       const portrait=matchMedia('(max-aspect-ratio: 4/5)');
+      const mobileScene=tall;
+      const image=find('.rf-photo img'), ascii=find('.rf-ascii');
+      let scatter, selectedAt=-Infinity;
+      const print=()=>{
+        scatter=renderSkyline(image,ascii,portrait.matches?mobileScene:wide) ?? scatter;
+      };
       const labels=models.map(([name])=>{
         const el=document.createElement('span');
         for(const char of name) {
@@ -256,6 +264,7 @@
       };
       on(window,'scroll',scroll);
 
+      let imageBox;
       function resize(){
         const width=screen.clientWidth, height=screen.clientHeight;
         if(!width||!height)return;
@@ -266,7 +275,9 @@
         sy=height/h;
         const plate=portrait.matches?tall:wide;
         paintGlass(find('.rf-spill'),plate);
-        scene=skyline(plate,photo.offsetLeft/sx,photo.offsetTop/sy,photo.offsetWidth/sx,photo.offsetHeight/sy);
+        print();
+        imageBox=[photo.offsetLeft/sx,photo.offsetTop/sy,photo.offsetWidth/sx,photo.offsetHeight/sy];
+        scene=skyline(portrait.matches?mobileScene:wide,...imageBox);
         scene.signs.forEach(({x,y},i)=>{
           labels[i].style.left=x*sx+'px';
           labels[i].style.top=y*sy+'px';
@@ -375,6 +386,7 @@
       const preference=()=>{paused=reduced.matches;start()};
       on(reduced,'change',preference);
       preference();
+      on(image,'load',print);
       const sizeObserver=new ResizeObserver(()=>{resize();start()});
       const viewObserver=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;start()});
       sizeObserver.observe(this);

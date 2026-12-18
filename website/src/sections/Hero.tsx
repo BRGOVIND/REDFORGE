@@ -10,6 +10,7 @@ export function Hero({ started }: { started: boolean }) {
           <source media="(max-aspect-ratio: 4/5)" srcSet="/screens/towers-portrait.webp" />
           <img src="/screens/towers.webp" alt="" decoding="async" />
         </picture>
+        <canvas className="rf-ascii" />
         <canvas className="rf-spill" />
       </div>
       <canvas aria-hidden="true" />

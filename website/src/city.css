@@ -33,7 +33,8 @@ rf-city .rf-photo {
   isolation:isolate;
   mask-image:linear-gradient(transparent 1%,#000 23%,#000 89%,#000c 96%,transparent 100%);
 }
-rf-city .rf-photo img {width:100%;height:100%;display:block}
+rf-city .rf-photo img {position:absolute;inset:0;width:100%;height:100%;visibility:hidden}
+rf-city .rf-ascii {display:block;width:100%;height:100%;background:radial-gradient(ellipse at 50% 70%,#130e15,#08080e 75%)}
 rf-city .rf-photo::after {
   content:"";position:absolute;inset:0;pointer-events:none;
   background:
@@ -43,10 +44,10 @@ rf-city .rf-photo::after {
 }
 rf-city .rf-spill {mix-blend-mode:screen}
 rf-city .rf-photo::before {
-  content:"";position:absolute;inset:0;mix-blend-mode:soft-light;opacity:.27;
+  content:"";position:absolute;inset:0;mix-blend-mode:soft-light;opacity:.20;
   background:linear-gradient(#100914 0%,#9e212c 30%,#ff3026 64%,#c12a34 91%,#160b14);
 }
-rf-city > canvas {z-index:-2; mask-image:linear-gradient(#000 87%,transparent 100%)}
+rf-city > canvas {z-index:-2; mix-blend-mode:screen; mask-image:linear-gradient(#000 87%,transparent 100%)}
 rf-city .rf-signs {position:absolute;inset:0;pointer-events:none}
 .rf-signs span {
   --neon:#ff5539; --hot:#ffb09a;
