@@ -99,10 +99,11 @@ rf-city { background: linear-gradient(#08080d,#0b0a10) }
   justify-content:space-between;justify-items:center;align-items:center;
   text-shadow:0 1px 3px #08080d,0 0 6px #08080d,0 0 10px #08080d;
 }
+.landing-night .site-credits span {color:#f1e8e5}
 .ascii-city {
   position:absolute;bottom:0;left:0;width:100%;height:var(--skyline);z-index:-1;pointer-events:none;
   background:radial-gradient(ellipse at 47% 84%,#f4372c21,transparent 70%);
-  mask-image:linear-gradient(transparent,#000 9%,#000 60%,transparent 90%);
+  mask-image:linear-gradient(transparent,#000 9%,#000 66%,transparent);
 }
 @media(prefers-reduced-motion:no-preference) {
   .ascii-city {animation: city-glow 6s ease-in-out infinite alternate}
