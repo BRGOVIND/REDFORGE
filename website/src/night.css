@@ -90,7 +90,7 @@ rf-city { background: linear-gradient(#08080d,#0b0a10) }
 
 .landing-night #product-tour { border-top:0;background:var(--paper) }
 
-.site-footer { --skyline:clamp(157px,17vw,312px) }
+.site-footer { --skyline:clamp(220px,23vw,396px) }
 .site-credits { margin-top:calc(var(--skyline) - 28px) }
 .ascii-city {
   position:absolute;bottom:32px;left:0;width:100%;height:var(--skyline);z-index:-1;pointer-events:none;
