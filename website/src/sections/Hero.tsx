@@ -26,7 +26,7 @@ export function Hero({ started }: { started: boolean }) {
         </div>
       </div>
       <div className="rf-controls">
-        <div className="rf-hint"><i aria-hidden="true"></i><span>Hover over a yellow window</span></div>
+        <button type="button" className="rf-hint"><i aria-hidden="true"></i><span>Hover to reveal a mistake</span></button>
         <div className="rf-step">
           <button type="button" aria-label="Previous failure">←</button>
           <output aria-live="off">– / 10</output>

@@ -223,7 +223,10 @@ import { renderSkyline } from './asciiSkyline.js';
       const number = n => String(n).padStart(2,'0');
       const hint = find('.rf-hint span');
       const mouse = matchMedia('(hover: hover)').matches;
-      const instruction = mouse ? 'Hover over a yellow window' : 'Tap a yellow window';
+      const guide=find('.rf-hint');
+      const firstRoom=1;
+      const instruction=mouse ? 'Hover to reveal a mistake' : 'Tap to reveal a mistake';
+      let inspecting=false, hovered=-1, previewing=false;
       hint.textContent = instruction;
 
       function place() {
@@ -245,7 +248,7 @@ import { renderSkyline } from './asciiSkyline.js';
         active=index;
         pinned=pin;
         card.hidden=index===-1;
-        hint.textContent=pin ? (mouse ? 'Press Esc to close' : 'Tap outside to close') : instruction;
+        hint.textContent=pin ? 'Close example' : previewing && index>=0 ? 'Click to keep open' : 'See another mistake';
         find('output').textContent=(index<0?'–':number(index+1))+' / '+number(examples.length);
         if(index>=0){
           last=index;
@@ -277,6 +280,22 @@ import { renderSkyline } from './asciiSkyline.js';
         on(b,'click',()=>pinned && active===i ? show(-1) : show(i,true));
         buttons.push(b);
         layer.append(b);
+      });
+      on(guide,'pointerenter',e=>{
+        if(e.pointerType==='touch' || pinned || last>=0) return;
+        previewing=true;
+        inspecting=false;
+        show(firstRoom);
+      });
+      on(guide,'pointerleave',()=>{
+        if(previewing && !pinned) show(-1);
+        previewing=false;
+      });
+      on(guide,'click',()=>{
+        inspecting=false;
+        if(pinned) show(-1);
+        else show(previewing || last<0 ? firstRoom : (last+1)%examples.length,true);
+        previewing=false;
       });
       const arrows=this.querySelectorAll('.rf-step button');
       on(arrows[0],'click',()=>step(-1));
@@ -400,7 +419,7 @@ import { renderSkyline } from './asciiSkyline.js';
         ctx.clearRect(0,0,w,h);
         ctx.save();
         // The beam moves printed characters only. Signs and room targets stay fixed.
-        const beam=active>=0 && (pinned || !mouse) ? scene.rooms[active] : light;
+        const beam=active>=0 && (pinned || previewing || !mouse) ? scene.rooms[active] : light;
         const intensity=beam===light ? (paused ? 0 : light.alpha) : .85;
         const radius=Math.min(w*.17,h*.145);
         const force=beam===light
