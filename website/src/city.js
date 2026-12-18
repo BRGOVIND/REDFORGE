@@ -248,6 +248,10 @@ import { renderSkyline } from './asciiSkyline.js';
         active=index;
         pinned=pin;
         card.hidden=index===-1;
+        if(index>=0 && last<0) {
+          buttons[firstRoom].classList.remove('is-guide');
+          guide.classList.remove('is-guide');
+        }
         hint.textContent=pin ? 'Close example' : previewing && index>=0 ? 'Click to keep open' : 'See another mistake';
         find('output').textContent=(index<0?'–':number(index+1))+' / '+number(examples.length);
         if(index>=0){
@@ -281,6 +285,8 @@ import { renderSkyline } from './asciiSkyline.js';
         buttons.push(b);
         layer.append(b);
       });
+      buttons[firstRoom].classList.add('is-guide');
+      guide.classList.add('is-guide');
       on(guide,'pointerenter',e=>{
         if(e.pointerType==='touch' || pinned || last>=0) return;
         previewing=true;
@@ -411,6 +417,15 @@ import { renderSkyline } from './asciiSkyline.js';
         const box=screen.getBoundingClientRect();
         pageLeft=box.left+scrollX;
         pageTop=box.top+scrollY;
+        // Aim the short introductory glint at the actual pane after any rotation.
+        if(last<0) {
+          const dot=guide.querySelector('i').getBoundingClientRect();
+          const room=scene.rooms[firstRoom];
+          const dx=room.x*sx-(dot.left-box.left+dot.width/2);
+          const dy=(room.y+room.h/2)*sy+8-(dot.top-box.top+dot.height/2);
+          guide.style.setProperty('--reach',Math.hypot(dx,dy)+'px');
+          guide.style.setProperty('--angle',Math.atan2(dy,dx)+'rad');
+        }
         place();
         draw();
       }

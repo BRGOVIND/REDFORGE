@@ -108,6 +108,8 @@ rf-city .rf-room canvas {
 }
 rf-city .rf-room[aria-pressed=true] canvas {opacity:1}
 rf-city .rf-room[aria-pressed=true] svg {opacity:0}
+rf-city .rf-room.is-guide::after {opacity:.88}
+
 @media(min-aspect-ratio:1/1) and (min-width:760px) {
   rf-city {min-height:max(530px,49vw)}
 }
@@ -155,7 +157,7 @@ rf-city .rf-room {
   height: max(44px,var(--h));
   color: #ffec95;
 }
-rf-city .rf-room[aria-pressed=true]::after, rf-city .rf-room:focus-visible::after {
+rf-city .rf-room:is([aria-pressed=true],:focus-visible,.is-guide)::after {
   content: "";
   position: absolute;
   translate: var(--offset) 0;
@@ -208,6 +210,34 @@ rf-city .rf-hint i {
   background:radial-gradient(circle,#ffdf66 2.5px,transparent 3.5px);
   box-shadow:0 0 14px #ffd84b24;
 }
+rf-city .rf-hint.is-guide i::before {
+  content:"";position:absolute;pointer-events:none;
+  left:50%;top:50%;width:var(--reach);height:1px;
+  transform-origin:left;transform:rotate(var(--angle));
+  background:linear-gradient(90deg,transparent 10px,#ffe1797a 65%,#ffe179b0);
+}
+@media (prefers-reduced-motion:no-preference) {
+  rf-city .rf-room canvas,rf-city .rf-room svg {transition:opacity .18s ease-out}
+  rf-city[aria-hidden=false] .rf-room.is-guide::after {animation:rf-aim 3.4s ease-in-out 2}
+  rf-city[aria-hidden=false] .rf-room.is-guide canvas {animation:rf-peek 3.4s ease-in-out 2}
+  rf-city[aria-hidden=false] .rf-hint.is-guide i::after {
+    content:"";position:absolute;pointer-events:none;
+    width:5px;height:5px;left:50%;top:50%;margin:-2.5px;
+    border-radius:50%;background:#fff7cc;box-shadow:0 0 9px 3px #ffcd47aa;
+    animation:rf-guide 3.4s ease-in-out 2;opacity:0;
+  }
+  @keyframes rf-guide {
+    0%,12% {opacity:0;transform:rotate(var(--angle)) translateX(0)}
+    18%,39% {opacity:1}
+    46%,100% {opacity:0;transform:rotate(var(--angle)) translateX(var(--reach))}
+  }
+  @keyframes rf-aim {
+    0%,22%,100% {transform:scale(1.14);opacity:.6}
+    47%,63% {transform:scale(1);opacity:1}
+  }
+  @keyframes rf-peek {0%,36%,85%,100% {opacity:0} 48%,62% {opacity:.88}}
+}
+
 rf-city .rf-step button { pointer-events:auto; font: 22px RFSpace, sans-serif; border: 1px solid #fff6; border-radius: 50%; width: 40px; height: 40px }
 rf-city .rf-step button:hover { background: #fff2 }
 rf-city .rf-step output { min-width: 4.6em; text-align: center }
