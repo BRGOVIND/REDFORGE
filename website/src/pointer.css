@@ -14,30 +14,14 @@ html, .screenshot-viewport, .tour-gallery-track {
 ::-webkit-scrollbar-thumb:active { background: #791414; }
 .screenshot-viewport { scrollbar-color: #c84238 #211d1c; }
 
-.forge-cursor { position: fixed; inset: 0 auto auto 0; width: 0; height: 0; margin: 0; padding: 0; border: 0; overflow: visible; background: transparent; z-index: 1000; pointer-events: none; visibility: hidden; }
-.forge-cursor::backdrop { background: transparent; pointer-events: none; }
-.forge-cursor[data-visible='true'] { visibility: visible; }
-.forge-cursor-ring, .forge-cursor-dot { position: absolute; left: 0; top: 0; display: grid; place-items: center; transform: translate(-50%, -50%); border-radius: 50%; }
-.forge-cursor-dot { width: 5px; height: 5px; background: #b31616; box-shadow: 0 0 5px #ffdfc8, 0 0 12px #c3282866; }
-.forge-cursor-ring {
-  width: 27px; height: 27px; border: 1px solid #42312db3;
-  background: radial-gradient(circle, #d641411c, transparent 70%);
-  box-shadow: 0 0 0 1px #fff6, 0 0 16px #b3161626;
-  transition: width 160ms ease, height 160ms ease, background-color 160ms ease, transform 120ms ease;
-}
-.forge-cursor-ring > span { opacity: 0; font: 500 11px 'Inter', sans-serif; }
-.forge-cursor[data-mode='action'] .forge-cursor-ring { width: 39px; height: 39px; border-color: #a11212; background-color: #b3161612; }
-.forge-cursor[data-mode='view'] .forge-cursor-ring { width: 58px; height: 58px; background: #861313e8; border-color: #f3d4bc; color: #fff8f0; box-shadow: 0 0 0 1px #86131366, 0 0 22px #b316164d; }
-.forge-cursor[data-mode='view'] .forge-cursor-ring > span { opacity: 1; }
-.forge-cursor[data-mode='view'] .forge-cursor-dot { opacity: 0; }
-.forge-cursor[data-pressed='true'] .forge-cursor-ring { transform: translate(-50%, -50%) scale(.8); }
+/* Let the browser move the illuminated cursor even during a busy canvas frame. */
 @media (hover: hover) and (pointer: fine) and (forced-colors: none) {
-  html.forge-cursor-active, html.forge-cursor-active *, html.forge-cursor-active ::backdrop { cursor: none !important; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .forge-cursor-ring { transition: none; }
+  html { --rf-pointer: url("./pointer.svg") 24 24, default }
+  :is(a,button,[role="button"],summary) { --rf-pointer: url("./pointer-action.svg") 24 24, default }
+  :is(a,button,[role="button"],summary):active { --rf-pointer: url("./pointer.svg") 24 24, default }
+  html, html * { cursor: var(--rf-pointer) !important }
+  html ::backdrop { cursor: url("./pointer.svg") 24 24, default !important }
 }
 @media (forced-colors: active) {
-  .forge-cursor { display: none; }
   html, .screenshot-viewport, .tour-gallery-track { scrollbar-color: auto; }
 }

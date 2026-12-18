@@ -34,9 +34,6 @@ rf-city { background: linear-gradient(#08080d,#0b0a10) }
 }
 .landing-night #how h2 { font-size: clamp(27px,3.58vw,58px) }
 .landing-night .forge-entry { background: #08080d }
-.forge-cursor-dot { background: #fff; box-shadow: 0 0 8px white }
-.forge-cursor-ring { border-color:#fff9; box-shadow:0 0 14px #ffffff22; background:transparent }
-.forge-cursor[data-mode=action] .forge-cursor-ring { border-color: #ff6256 }
 .landing-night .forge-nav .forge-word, .landing-night .forge-nav nav a { color:var(--milk) }
 .landing-night .forge-nav .forge-word span, .landing-night #forge-desktop-links a:is(:hover,[aria-current]) { color:#ff6560 }
 .thermo-glass {

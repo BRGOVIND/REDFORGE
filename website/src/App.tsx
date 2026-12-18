@@ -12,7 +12,6 @@ import { Download } from './sections/Download';
 import { Footer } from './components/Footer';
 import { PageMotion } from './components/PageMotion';
 import { DownloadOrb } from './components/DownloadOrb';
-import { ForgeCursor } from './components/ForgeCursor';
 
 export default function App() {
   const [entered, setEntered] = useState(false);
@@ -45,7 +44,6 @@ export default function App() {
       <Footer />
       <PageMotion />
       {entered && <DownloadOrb />}
-      <ForgeCursor />
     </div>
   );
 }
