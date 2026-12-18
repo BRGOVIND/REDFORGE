@@ -93,7 +93,7 @@ export function Footer() {
           ))}
         </div>
 
-        <div className="site-credits flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
+        <div className="site-credits">
           <span className="text-[13px] text-steel-500">© 2026 RedForge</span>
           <span className="text-[12px] text-steel-600">Built in the open.</span>
         </div>

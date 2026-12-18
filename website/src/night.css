@@ -91,9 +91,16 @@ rf-city { background: linear-gradient(#08080d,#0b0a10) }
 .landing-night #product-tour { border-top:0;background:var(--paper) }
 
 .site-footer { --skyline:clamp(220px,23vw,396px) }
-.site-credits { margin-top:calc(var(--skyline) - 28px) }
+.site-footer > div { padding-bottom:var(--skyline) }
+.site-credits {
+  position:absolute;inset:auto 0 calc(var(--skyline) * .29);
+  transform:translateY(50%);
+  display:grid;grid-template-columns:max(22.4%,136px) max(22%,136px);
+  justify-content:space-between;justify-items:center;align-items:center;
+  text-shadow:0 1px 3px #08080d,0 0 6px #08080d,0 0 10px #08080d;
+}
 .ascii-city {
-  position:absolute;bottom:32px;left:0;width:100%;height:var(--skyline);z-index:-1;pointer-events:none;
+  position:absolute;bottom:0;left:0;width:100%;height:var(--skyline);z-index:-1;pointer-events:none;
   background:radial-gradient(ellipse at 47% 84%,#f4372c21,transparent 70%);
   mask-image:linear-gradient(transparent,#000 9%,#000 60%,transparent 90%);
 }
@@ -101,4 +108,3 @@ rf-city { background: linear-gradient(#08080d,#0b0a10) }
   .ascii-city {animation: city-glow 6s ease-in-out infinite alternate}
   @keyframes city-glow { from {opacity:.87} to {opacity:1} }
 }
-@media(max-width:639px) { .ascii-city {bottom:64px} }
