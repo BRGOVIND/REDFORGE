@@ -272,19 +272,24 @@ import { renderSkyline } from './asciiSkyline.js';
 
       on(this,'click',e=>{if(!e.target.closest('button'))show(-1)});
       on(document,'keydown',e=>{if(active>=0 && e.key==='Escape')show(-1)});
+      let touching=false;
       const track=(e)=>{
-        if(e.pointerType!=='mouse')return;
         const rect=this.getBoundingClientRect();
         light.tx=(e.clientX-rect.left)/sx;
         light.ty=(e.clientY-rect.top)/sy;
+        if(e.pointerType==='touch') { touching=true; return; }
         if (!light.alpha) {light.x=light.tx; light.y=light.ty}
         light.on=true;
       };
       on(this,'pointermove',track);
-      on(this,'pointerleave',()=>{light.on=false});
+      on(this,'pointerdown',track);
+      on(this,'pointerup',()=>{touching=false});
+      const leave=()=>{light.on=false;touching=false};
+      on(this,'pointercancel',leave);
+      on(this,'pointerleave',leave);
       let hintOpacity=1;
       const scroll=()=>{
-        light.on=false;
+        leave();
         if(visible) {
           const opacity=clamp((this.getBoundingClientRect().bottom-110)/50,0,1);
           if(opacity!==hintOpacity) {
@@ -294,6 +299,54 @@ import { renderSkyline } from './asciiSkyline.js';
         }
       };
       on(window,'scroll',scroll);
+
+      // Each lane crosses twice in 15 seconds. Blocking one leaves the other flying.
+      const drones=[
+        {dir:1, flight:-1.2, speed:1},
+        {dir:-1, flight:-4.95, speed:1}
+      ];
+      function fly(drone,dt) {
+        const {dir,flight}=drone;
+        const pass=flight/5.2;
+        if(pass>=0 && pass<=1) {
+          const x=w*((dir>0 ? pass : 1-pass)*1.14-.07);
+          const y=h*((dir>0 ? .297 : .25)+.039*sin(pass*PI));
+          const ahead=(light.tx-x)*dir;
+          const clearance=touching?36:26;
+          const obstructed=(touching || light.on) && x>10 && x<w-10 &&
+            ahead>=-10 && Math.abs(light.ty-y)<clearance+5;
+          const limit=obstructed ? clamp((ahead-clearance)/34,0,1) : 1;
+          drone.speed=limit<.035 ? 0 : Math.min(limit,1-(1-drone.speed)*Math.exp(-dt/180));
+          drawDrone(x,y,dir,drone.speed);
+        } else drone.speed=1;
+        drone.flight=(flight+dt*.001*drone.speed)%7.5;
+      }
+      function drawDrone(x,y,dir,speed) {
+        const t=clock/1000, brake=1-speed;
+        ctx.save();
+        ctx.translate(round(x),round(y+sin(t*6)*(2+brake)));
+        ctx.scale(dir,1);
+        ctx.rotate(.08-.23*brake);
+        ctx.fillStyle='#828390';
+        ctx.fillRect(-8,-1,16,2);
+        const blade=3+sin(t*41);
+        for(const side of [-7,7]) {
+          ctx.fillRect(side-blade,-4,blade*2,1);
+          ctx.fillRect(side-1,-3,2,3);
+        }
+        ctx.fillStyle='#1c1c25';
+        ctx.fillRect(-4,-2,9,5);
+        ctx.fillStyle='#b8bdc7';
+        ctx.fillRect(-3,-2,7,1);
+        ctx.shadowBlur=5;
+        ctx.shadowColor='#ff2d18';
+        ctx.fillStyle=sin(t*9)>0?'#ff4534':'#ae201a';
+        ctx.fillRect(-9,-1,3,2);
+        ctx.shadowColor=brake>.65?'#ff3b14':'#effaff';
+        ctx.fillStyle=brake>.65?'#ff6439':'#f3fcff';
+        ctx.fillRect(4,-1,3,2);
+        ctx.restore();
+      }
 
       let imageBox;
       function resize(){
@@ -328,7 +381,7 @@ import { renderSkyline } from './asciiSkyline.js';
         place();
         draw();
       }
-      function draw() {
+      function draw(elapsed=0) {
         const t=clock/1000;
         ctx.clearRect(0,0,w,h);
         ctx.save();
@@ -365,28 +418,7 @@ import { renderSkyline } from './asciiSkyline.js';
         });
         ctx.globalAlpha=1;
         ctx.globalCompositeOperation='source-over';
-        // Two independent five-second droid crossings per 15 seconds.
-        if(!paused){
-          const phase=t%15;
-          const right=phase<7.5;
-          const pass=(phase-(right?1.2:8.1))/5.2;
-          if(pass>=0 && pass<=1){
-            const x=round(w*((right ? pass : 1-pass)*1.14-.07));
-            const y=round(h*((right?.297:.268)+.039*sin(pass*PI))+2*sin(t*6));
-            ctx.save();
-            ctx.translate(x,y);
-            ctx.scale(right?1:-1,1);
-            ctx.fillStyle='#15171b';
-            ctx.fillRect(-6,-1,12,2);
-            ctx.fillRect(-2,-2,5,5);
-            ctx.fillStyle='#e0e6f1';
-            ctx.fillRect(5,0,1.5,1);
-            ctx.shadowColor='#ff2d18';ctx.shadowBlur=4;
-            ctx.fillStyle=sin(t*9)>0?'#ff2618':'#a52e27';
-            ctx.fillRect(-6,-1,2,2);
-            ctx.restore();
-          }
-        }
+        if(!paused) for(const drone of drones) fly(drone,elapsed);
         ctx.globalCompositeOperation='lighter';
         scene.rooms.forEach(({x,y,glowX,glowY},i)=>{
           // Stagger the light across the facades, leaving the letters legible.
@@ -424,7 +456,7 @@ import { renderSkyline } from './asciiSkyline.js';
         light.alpha+=((light.on?1:0)-light.alpha)*catchUp;
         if(!light.on && light.alpha<.01) light.alpha=0;
         const tracking=light.on && Math.abs(light.x-light.tx)+Math.abs(light.y-light.ty)>.3;
-        if (tracking || now-lastDraw>32) { draw(); lastDraw=now; }
+        if (tracking || clock-lastDraw>32) { draw(clock-lastDraw); lastDraw=clock; }
         frame=requestAnimationFrame(tick);
       }
       const preference=()=>{paused=reduced.matches;start()};
