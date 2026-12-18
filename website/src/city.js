@@ -277,11 +277,23 @@ import { renderSkyline } from './asciiSkyline.js';
         b.append(pane,fracture(i));
         b.setAttribute('aria-label',name+', illustrative example. '+issue+'. '+detail);
         b.setAttribute('aria-pressed','false');
-        on(b,'pointerenter',e=>{ if(e.pointerType!=='touch' && active!==i)show(i) });
-        on(b,'pointerleave',()=>{ if(!pinned && active===i)show(-1) });
-        on(b,'focus',()=>{ if(b.matches(':focus-visible'))show(i) });
+        on(b,'pointerenter',e=>{
+          if(e.pointerType==='touch') return;
+          hovered=i;
+          if(!pinned && active!==i) show(i);
+        });
+        on(b,'pointerleave',()=>{
+          hovered=-1;
+          if(!pinned && active===i && (!inspecting || paused)) show(-1);
+        });
+        on(b,'focus',()=>{
+          if(b.matches(':focus-visible')) { inspecting=false; show(i); }
+        });
         on(b,'blur',()=>{ if(!pinned && active===i)show(-1) });
-        on(b,'click',()=>pinned && active===i ? show(-1) : show(i,true));
+        on(b,'click',()=>{
+          inspecting=false;
+          pinned && active===i ? show(-1) : show(i,true);
+        });
         buttons.push(b);
         layer.append(b);
       });
@@ -307,20 +319,27 @@ import { renderSkyline } from './asciiSkyline.js';
       on(arrows[0],'click',()=>step(-1));
       on(arrows[1],'click',()=>step(1));
 
-      on(this,'click',e=>{if(!e.target.closest('button'))show(-1)});
-      on(document,'keydown',e=>{if(active>=0 && e.key==='Escape')show(-1)});
+      const dismiss=()=>{ inspecting=false; if(active>=0)show(-1); };
+      on(this,'click',e=>{if(!e.target.closest('button'))dismiss()});
+      on(document,'keydown',e=>{if(e.key==='Escape')dismiss()});
       let touching=false, pageLeft=0, pageTop=0;
       const track=(e)=>{
         light.tx=(e.pageX-pageLeft)/sx;
         light.ty=(e.pageY-pageTop)/sy;
         if(e.pointerType==='touch') { touching=true; return; }
+        inspecting=!pinned && !e.target.closest('.rf-controls');
+        if(!inspecting && !pinned && !previewing && active>=0) show(-1);
         if (!light.alpha) {light.x=light.tx; light.y=light.ty}
         light.on=true;
       };
       on(this,'pointermove',track);
       on(this,'pointerdown',track);
       on(this,'pointerup',()=>{touching=false});
-      const leave=()=>{light.on=false;touching=false};
+      const leave=()=>{
+        light.on=false;
+        touching=false;
+        if(inspecting && !pinned) dismiss();
+      };
       on(this,'pointercancel',leave);
       on(this,'pointerleave',leave);
       let hintOpacity=1;
@@ -429,14 +448,28 @@ import { renderSkyline } from './asciiSkyline.js';
         place();
         draw();
       }
+      // Let the bright center of the beam catch glass just outside a button.
+      // A wider exit threshold avoids flicker along the edges.
+      function inspect(radius) {
+        let match=-1, best=Infinity;
+        for(let i=0;i<scene.rooms.length;i++) {
+          const room=scene.rooms[i];
+          const dx=Math.max(0,Math.abs(light.x-room.x)-room.w/2);
+          const dy=Math.max(0,Math.abs(light.y-room.y)-room.h/2);
+          const distance=dx*dx+dy*dy;
+          const reach=radius*(i===active ? .48 : .32);
+          if(distance<reach*reach && distance<best) {best=distance;match=i;}
+        }
+        if(match!==active) show(match);
+      }
       function draw(elapsed=0) {
         const t=clock/1000;
         ctx.clearRect(0,0,w,h);
         ctx.save();
-        // The beam moves printed characters only. Signs and room targets stay fixed.
+        const radius=Math.min(w*.17,h*.145);
+        if(inspecting && hovered<0 && light.on && !pinned && !paused) inspect(radius);
         const beam=active>=0 && (pinned || previewing || !mouse) ? scene.rooms[active] : light;
         const intensity=beam===light ? (paused ? 0 : light.alpha) : .85;
-        const radius=Math.min(w*.17,h*.145);
         const force=beam===light
           ? (light.on ? Math.min(1,Math.hypot(light.tx-light.x,light.ty-light.y)/30) : 0)
           : Math.max(0,1-(clock-selectedAt)/240);
