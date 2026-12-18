@@ -63,6 +63,12 @@
 }
 @media(max-width:759px){
   .landing-night main > :is(section,details), .landing-night footer {padding-inline:6vw}
+  #product-tour > div, #download > div, .site-footer > div {padding-inline:0}
+  .gallery-intro {gap:16px}
+  .gallery-intro strong {font-size:clamp(19px,5.7vw,23px)}
+  .site-footer nav a, #download button, #other-downloads a {min-height:44px;display:flex;align-items:center}
+  .site-footer nav li + li {margin-top:0}
+  #other-downloads a {flex-wrap:wrap;gap:3px 12px;overflow-wrap:anywhere}
   .atlas-inner,#security .atlas-inner {display:flex;flex-direction:column;gap:15px}
   .atlas-copy {width:100%}
   #how .atlas-copy {text-align:right;order:0}
