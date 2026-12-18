@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
+  <radialGradient id="glow">
+    <stop stop-color="#fff" stop-opacity=".8"/>
+    <stop offset=".35" stop-color="#ffdad2" stop-opacity=".15"/>
+    <stop offset="1" stop-color="#ff5042" stop-opacity=".05"/>
+  </radialGradient>
+  <circle cx="24" cy="24" r="19" fill="url(#glow)" stroke="#ff6256"/>
+  <circle cx="24" cy="24" r="2.5" fill="#fff"/>
+</svg>
