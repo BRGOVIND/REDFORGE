@@ -99,7 +99,15 @@ rf-city .rf-signs {position:absolute;inset:0;pointer-events:none}
   rf-city .rf-signs span {font-size:clamp(8px,2.16cqw,15px);letter-spacing:.04em}
 }
 rf-city .rf-room svg {position:absolute;pointer-events:none;translate:var(--offset) 0;width:calc(var(--w) - 14px);height:calc(var(--h) - 14px);opacity:.38}
-rf-city .rf-room[aria-pressed=true] svg {opacity:.8}
+rf-city .rf-room canvas {
+  position:absolute; pointer-events:none;
+  width:calc(var(--w) - 14px);height:calc(var(--h) - 14px);
+  translate:var(--offset) 0;opacity:0;
+  filter:brightness(1.45) saturate(1.15);
+  box-shadow:0 0 10px #ffca4740,0 0 26px #ffbb2b42;
+}
+rf-city .rf-room[aria-pressed=true] canvas {opacity:1}
+rf-city .rf-room[aria-pressed=true] svg {opacity:0}
 @media(min-aspect-ratio:1/1) and (min-width:760px) {
   rf-city {min-height:max(530px,49vw)}
 }

@@ -188,7 +188,17 @@ import { renderSkyline } from './asciiSkyline.js';
       const image=find('.rf-photo img'), ascii=find('.rf-ascii');
       let scatter, selectedAt=-Infinity;
       const print=()=>{
-        scatter=renderSkyline(image,ascii,portrait.matches?mobileScene:wide) ?? scatter;
+        const next=renderSkyline(image,ascii,portrait.matches?mobileScene:wide);
+        if(!next) return;
+        scatter=next;
+        // Portrait floors move, but the original pane contains the clear photograph.
+        const source=portrait.matches?tall:wide;
+        source.windows.forEach(([x,y,width,height],i)=>{
+          const pane=buttons[i].querySelector('canvas');
+          pane.width=width;
+          pane.height=height;
+          pane.getContext('2d').drawImage(image,x-width/2,y-height/2,width,height,0,0,width,height);
+        });
       };
       const labels=models.map(([name])=>{
         const el=document.createElement('span');
@@ -255,7 +265,9 @@ import { renderSkyline } from './asciiSkyline.js';
         const b=document.createElement('button');
         b.type='button';
         b.className='rf-room';
-        b.append(fracture(i));
+        const pane=document.createElement('canvas');
+        pane.setAttribute('aria-hidden','true');
+        b.append(pane,fracture(i));
         b.setAttribute('aria-label',name+', illustrative example. '+issue+'. '+detail);
         b.setAttribute('aria-pressed','false');
         on(b,'pointerenter',e=>{ if(e.pointerType!=='touch' && active!==i)show(i) });
