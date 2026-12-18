@@ -162,10 +162,24 @@ import { renderSkyline } from './asciiSkyline.js';
     return svg;
   }
 
+  // Only the size and brightness of each light change during a frame.
+  function glowSprite(size,stops) {
+    const canvas=document.createElement('canvas');
+    canvas.width=canvas.height=size;
+    const ctx=canvas.getContext('2d'), r=size/2;
+    const glow=ctx.createRadialGradient(r,r,0,r,r,r);
+    for(const [at,color] of stops) glow.addColorStop(at,color);
+    ctx.fillStyle=glow;
+    ctx.fillRect(0,0,size,size);
+    return canvas;
+  }
+
   class ModelCity extends HTMLElement {
     connectedCallback() {
       const find = s => this.querySelector(s);
       const screen = find(':scope > canvas'), ctx = screen.getContext('2d');
+      const beacon=glowSprite(16,[[0,'#f5190c'],[1,'#fe1b0900']]);
+      const roomLight=glowSprite(192,[[0,'#ffdc3080'],[.44,'#ffc11455'],[1,'#ff860000']]);
       const photo=find('.rf-photo');
       const portrait=matchMedia('(max-aspect-ratio: 4/5)');
       const mobileScene=portraitRooms();
@@ -296,7 +310,10 @@ import { renderSkyline } from './asciiSkyline.js';
           labels[i].style.left=x*sx+'px';
           labels[i].style.top=y*sy+'px';
         });
-        scene.rooms.forEach(({x,y,w:rw,h:rh},i)=>{
+        scene.rooms.forEach((room,i)=>{
+          const {x,y,w:rw,h:rh}=room;
+          room.glowX=Math.max(23,rw*.98);
+          room.glowY=Math.max(17,rh*1.32);
           const style=buttons[i].style;
           const center=clamp(x*sx,22,width-22);
           style.left=center+'px';
@@ -316,12 +333,10 @@ import { renderSkyline } from './asciiSkyline.js';
         scene.beacons.forEach(({x,y},i)=>{
           const pulse=Math.max(0,sin(i+t*2.7))**6;
           if(pulse<.01) return;
-          const glow=ctx.createRadialGradient(x,y,0,x,y,8);
-          glow.addColorStop(0,'rgba(245,25,12,'+pulse+')');
-          glow.addColorStop(1,'#fe1b0900');
-          ctx.fillStyle=glow;
-          ctx.fillRect(x-8,y-8,16,16);
+          ctx.globalAlpha=pulse;
+          ctx.drawImage(beacon,x-8,y-8);
         });
+        ctx.globalAlpha=1;
         ctx.globalCompositeOperation='source-over';
         // Two independent five-second droid crossings per 15 seconds.
         if(!paused){
@@ -346,13 +361,11 @@ import { renderSkyline } from './asciiSkyline.js';
           }
         }
         ctx.globalCompositeOperation='lighter';
-        scene.rooms.forEach(({x,y,w:rw},i)=>{
-          const radius=Math.max(16,rw*.72)*(1+.06*sin(i+3*t));
-          const glow=ctx.createRadialGradient(x,y,0,x,y,radius);
-          glow.addColorStop(0,i===active?'#ffb7375c':'#ff9a1a14');
-          glow.addColorStop(1,'#fa6d0000');
-          ctx.fillStyle=glow;
-          ctx.fillRect(x-radius,y-radius,radius*2,radius*2);
+        scene.rooms.forEach(({x,y,glowX,glowY},i)=>{
+          // Stagger the light across the facades, leaving the letters legible.
+          const pulse=paused ? .3 : (.5+.5*sin(i*2.4+t*2.3))**3;
+          ctx.globalAlpha=i===active ? 1 : .58+.32*pulse;
+          ctx.drawImage(roomLight,x-glowX,y-glowY,2*glowX,2*glowY);
         });
         // A soft white inspection beam trails the real pointer. Room hit tests stay instant.
         ctx.globalCompositeOperation='source-over';
