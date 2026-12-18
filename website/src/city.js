@@ -180,8 +180,8 @@ import { renderSkyline } from './asciiSkyline.js';
       const screen = find(':scope > canvas'), ctx = screen.getContext('2d');
       const beacon=glowSprite(16,[[0,'#f5190c'],[1,'#fe1b0900']]);
       const roomLight=glowSprite(192,[[0,'#ffdc3080'],[.44,'#ffc11455'],[1,'#ff860000']]);
-      const mask=glowSprite(224,[[0,'#fff'],[.5,'#ffffff8a'],[1,'#ffffff00']]);
-      const spot=glowSprite(224,[[0,'#fffefa48'],[.2,'#fffffd27'],[.55,'#eeeefe14'],[1,'#fffffe00']]);
+      const mask=glowSprite(256,[[0,'#fff'],[.32,'#fffffff5'],[.62,'#ffffff6b'],[1,'#ffffff00']]);
+      const spot=glowSprite(256,[[0,'#fffdfa60'],[.25,'#fffdf844'],[.48,'#fffcf32b'],[.72,'#e4edff0c'],[1,'#e4edff00']]);
       const photo=find('.rf-photo');
       const portrait=matchMedia('(max-aspect-ratio: 4/5)');
       const mobileScene=portraitRooms();
@@ -390,7 +390,7 @@ import { renderSkyline } from './asciiSkyline.js';
         // The beam moves printed characters only. Signs and room targets stay fixed.
         const beam=active>=0 && (pinned || !mouse) ? scene.rooms[active] : light;
         const intensity=beam===light ? (paused ? 0 : light.alpha) : .85;
-        const radius=Math.min(w*.16,h*.13);
+        const radius=Math.min(w*.17,h*.145);
         const force=beam===light
           ? (light.on ? Math.min(1,Math.hypot(light.tx-light.x,light.ty-light.y)/30) : 0)
           : Math.max(0,1-(clock-selectedAt)/240);
@@ -452,7 +452,7 @@ import { renderSkyline } from './asciiSkyline.js';
         const dt=previous?Math.min(70,now-previous):16;
         previous=now;
         clock+=dt;
-        const catchUp=1-Math.exp(-dt/155);
+        const catchUp=1-Math.exp(-dt/92);
         light.x+=(light.tx-light.x)*catchUp;
         light.y+=(light.ty-light.y)*catchUp;
         light.alpha+=((light.on?1:0)-light.alpha)*catchUp;
