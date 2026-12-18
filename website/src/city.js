@@ -151,7 +151,7 @@
       const find = s => this.querySelector(s);
       const screen = find(':scope > canvas'), ctx = screen.getContext('2d');
       const photo=find('.rf-photo');
-      const portrait=matchMedia('(max-aspect-ratio: 1/1)');
+      const portrait=matchMedia('(max-aspect-ratio: 4/5)');
       const labels=models.map(([name])=>{
         const el=document.createElement('span');
         for(const char of name) {

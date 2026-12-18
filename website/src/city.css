@@ -82,8 +82,19 @@ rf-city .rf-signs {position:absolute;inset:0;pointer-events:none}
   .rf-signs span:nth-child(5) b:last-child {animation-delay:-4s}
   @keyframes bad-contact {0%,69%,78%,93%{opacity:1}68%,76%,92%{opacity:.18}77%{opacity:.53}}
 }
+/* Keep the five facades at their native proportions. Crop sky or street only. */
+@media(max-aspect-ratio:4/5){
+  rf-city .rf-photo {
+    width:106%;
+    inset:max(calc(24cqh - 55cqw),calc(96cqh - 169.47cqw)) -3% auto;
+    aspect-ratio:992/1586;
+    height:auto;
+  }
+}
+@media(aspect-ratio > 4/5) and (max-aspect-ratio:1/1) {
+  rf-city .rf-photo {bottom:6cqh}
+}
 @media(max-aspect-ratio:1/1){
-  rf-city .rf-photo {inset:auto -2% 0; height:104%}
   rf-city .rf-signs span {font-size:clamp(8px,2.16cqw,15px);letter-spacing:.04em}
 }
 rf-city .rf-room svg {position:absolute;pointer-events:none;translate:var(--offset) 0;width:calc(var(--w) - 14px);height:calc(var(--h) - 14px);opacity:.38}

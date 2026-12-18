@@ -7,7 +7,7 @@ export function Hero({ started }: { started: boolean }) {
     <>
       <div className="rf-photo" aria-hidden="true">
         <picture>
-          <source media="(max-aspect-ratio: 1/1)" srcSet="/screens/towers-portrait.webp" />
+          <source media="(max-aspect-ratio: 4/5)" srcSet="/screens/towers-portrait.webp" />
           <img src="/screens/towers.webp" alt="" decoding="async" />
         </picture>
         <canvas className="rf-spill" />
