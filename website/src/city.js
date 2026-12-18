@@ -185,7 +185,12 @@
         const gap=room.w*sx/2+14;
         const beside=x+gap+cw+12<w*sx ? x+gap : x-gap-cw>=12 ? x-gap-cw : null;
         card.style.left=clamp(beside ?? x-cw/2,10,w*sx-cw-10)+'px';
-        card.style.top=clamp(beside===null ? y-ch-30 : y-ch*.55,10,h*sy-ch-72)+'px';
+        // Leave the sky clear for the orb on small screens.
+        const floor=h*sy-60;
+        const below=y+Math.max(30,room.h*sy/2+10);
+        let top=beside===null ? y-ch-30 : y-ch*.55;
+        if((portrait.matches || h*sy<530) && top<h*sy*.32+36 && below+ch<=floor) top=below;
+        card.style.top=clamp(top,60,floor-ch)+'px';
       }
       function show(index, pin=false) {
         if(active>=0) buttons[active].setAttribute('aria-pressed','false');

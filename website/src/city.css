@@ -195,6 +195,11 @@ rf-city .rf-step output { min-width: 4.6em; text-align: center }
   rf-city .rf-copy { top: max(63px, 10cqh) }
   rf-city h1 { font-size: min(10.75cqw,8.35cqh) }
   rf-city .rf-step { gap: 7px }
+  rf-city .rf-step button {width:44px;height:44px}
+  rf-city .rf-detail {padding:12px 14px}
+  rf-city .rf-detail strong {font-size:18px}
+  rf-city .rf-detail p {font-size:14px;line-height:1.45}
+  rf-city .rf-room svg {opacity:.56}
   rf-city .rf-hint { font-size: 13px; gap: 8px }
 }
 @media (orientation:landscape) and (max-height:500px) {
