@@ -4,7 +4,7 @@ import { Nav } from './components/Nav';
 import { ShotGrid } from './sections/ShotGrid';
 import { Hero } from './sections/Hero';
 import { Pipeline } from './sections/Pipeline';
-import { AttackViz } from './sections/AttackViz';
+import { Anvil } from './sections/forge/Anvil';
 import { BuiltFor } from './sections/BuiltFor';
 import { Local } from './sections/Local';
 import { QuickInstall } from './sections/QuickInstall';
@@ -32,7 +32,7 @@ export default function App() {
         <Hero started={entered} />
         <ShotGrid />
         <Pipeline />
-        <AttackViz />
+        <Anvil />
         <BuiltFor />
         <Local />
         <Download />

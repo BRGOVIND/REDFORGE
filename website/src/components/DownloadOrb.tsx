@@ -102,10 +102,10 @@ export function DownloadOrb() {
     let bounds={left:0,right:0,top:0,bottom:0};
 
     // Choose a clear band once the page settles. Never measure layout in the animation loop.
-    function mobileBand() {
+    function findClearBand() {
       const pad=size/2+5;
       const areas=Array.from(document.querySelectorAll(
-        'main h2, main h3, main p, main a, #download .scroll-reveal, .shot, .gallery-intro, .chart, .role-row span, .role-row[aria-pressed=true] em, #download button, #download li, summary, footer a, footer p, footer h2, .site-credits, .rf-controls, .rf-signs span, .rf-room, .rf-finding:not([hidden])'
+        'main h2, main h3, main p, main a, #download .scroll-reveal, .shot, .gallery-intro, .chart, .forge-visual, .role-row span, .role-row[aria-pressed=true] em, #download button, #download li, summary, footer a, footer p, footer h2, .site-credits, .rf-controls, .rf-signs span, .rf-room, .rf-finding:not([hidden])'
       ),el=>el.getBoundingClientRect()).filter(r=>r.bottom>0 && r.top<height && r.width);
       let best=0;
       // The compact header has a free corner even on a screen filled with cards.
@@ -153,11 +153,10 @@ export function DownloadOrb() {
         // On wide phones the outer towers reach the header.
         const inset=height<=500 && width>height ? .35 : .23;
         bounds={left:width*inset,right:width*(1-inset),top,bottom};
-      } else if(width<760 || matchMedia('(pointer:coarse)').matches) {
-        mobileBand();
-      } else if((current==='how'||current==='security') && height>560) {
-        const left=leftSide ? .12 : .58;
-        bounds={left:width*left,right:width*(left+.30),top:pad+50,bottom:Math.max(pad+55,height*.21)};
+      } else if(current==='security' || width<760 || matchMedia('(pointer:coarse)').matches) {
+        findClearBand();
+      } else if(current==='how' && height>560) {
+        bounds={left:width*.12,right:width*.42,top:pad+50,bottom:Math.max(pad+55,height*.21)};
       } else {
         const rail=Math.max(pad+8,(width-1280)/2-pad,width*(current==='local' ? .14 : .065));
         bounds={left:leftSide?pad:width-rail,right:leftSide?rail:width-pad,top:pad+54,bottom:height-pad};
@@ -203,9 +202,12 @@ export function DownloadOrb() {
     const reset=()=>{
       cancelAnimationFrame(raf);
       const wasPortrait=height>width;
+      const previousWidth=width;
       measure();
       // Re-enter the sky immediately on rotation, clear of the room controls.
       if(scrollY<48 && wasPortrait!==(height>width)) x=0;
+      // A column change can put the hammer or model controls under the old path.
+      if(current==='security' && previousWidth!==width) x=0;
       proximity=false;
       animate(performance.now());
     };
