@@ -13,6 +13,7 @@ export function Hero({ started }: { started: boolean }) {
         <canvas className="rf-ascii" />
         <canvas className="rf-spill" />
       </div>
+      <div className="rf-sky" aria-hidden="true" />
       <canvas aria-hidden="true" />
       <div className="rf-signs" aria-hidden="true" />
       <div className="rf-copy">

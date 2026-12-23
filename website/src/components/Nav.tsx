@@ -41,28 +41,42 @@ export function Nav({ visible, logoRef, onReplay }: { visible: boolean; logoRef:
     let raf = 0;
     let wasScrolled = false;
     let previousActive = '';
-    const compute = () => {
-        raf = 0;
-        const max = document.documentElement.scrollHeight - window.innerHeight;
-        progressRef.current?.style.setProperty('transform', `scaleX(${.08 + .92 * (max > 0 ? Math.min(1,window.scrollY / max) : 0)})`);
-        const next = window.scrollY > 40;
-        if (next !== wasScrolled) {
-          wasScrolled = next;
-          setScrolled(next);
-        }
-        const section = !next ? '' : [...LINKS, { href: '#download', label: 'Download' }].reduce((current, link) => {
-          const element = document.querySelector(link.href);
-          return element && element.getBoundingClientRect().top <= 160 ? link.href : current;
-        }, '');
-        if (section !== previousActive) { previousActive = section; setActive(section); }
-    };
-    const onScroll = () => { if (!raf) raf = requestAnimationFrame(compute); };
-    compute();
+    const sections = [...LINKS, { href: '#download' }].map(({href}) => ({
+      href, element: document.getElementById(href.slice(1))!, top: 0,
+    }));
+    let max = 0;
+    function compute() {
+      raf = 0;
+      const y = window.scrollY;
+      const progress = max > 0 ? Math.min(1, Math.max(0, y / max)) : 0;
+      if (progressRef.current) progressRef.current.style.transform = 'scaleX(' + (.08 + .92 * progress) + ')';
+      const next = y > 40;
+      if (next !== wasScrolled) {
+        wasScrolled = next;
+        setScrolled(next);
+      }
+      let section = '';
+      if (next) for (const link of sections) {
+        if (link.top > y + 160) break;
+        section = link.href;
+      }
+      if (section !== previousActive) { previousActive = section; setActive(section); }
+    }
+    function measure() {
+      max = document.documentElement.scrollHeight - innerHeight;
+      for (const link of sections) link.top = link.element.getBoundingClientRect().top + scrollY;
+      onScroll();
+    }
+    function onScroll() { if (!raf) raf = requestAnimationFrame(compute); }
+    const resize = new ResizeObserver(measure);
+    resize.observe(document.body);
+    for (const link of sections) resize.observe(link.element);
     window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
+    window.addEventListener('resize', measure);
     return () => {
+      resize.disconnect();
       window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
+      window.removeEventListener('resize', measure);
       cancelAnimationFrame(raf);
     };
   }, []);

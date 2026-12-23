@@ -146,10 +146,9 @@ function drawCity(canvas: HTMLCanvasElement) {
   const cells=glyphs.map(g=>({...g, u:symbols.indexOf(g.char)*tile, v:g.strength>.85?tile:0}));
   const radius = Math.min(72, width*.11);
   const duration = 820;
-  // Repaint a vertical strip spanning only the moving glyphs and their paths.
-  let left=0, right=width;
+  // Clip both axes to the glyphs still in motion, including their return paths.
+  let left=0, right=width, top=0, bottom=height;
   function scatter(x:number, y:number, now:number) {
-    let hit = false;
     for (const g of cells) {
       const ax = g.x + dx/2 - x, ay = g.y + dy/2 - y;
       if (Math.abs(ax)>=radius || Math.abs(ay)>=radius) continue;
@@ -166,24 +165,26 @@ function drawCity(canvas: HTMLCanvasElement) {
       const padding = Math.abs(g.vx) + 2*dx;
       left = Math.min(left, Math.floor(g.x-padding));
       right = Math.max(right, Math.ceil(g.x+padding));
-      hit = true;
+      const vertical = Math.abs(g.vy) + 2*dy;
+      top = Math.min(top, Math.floor(g.y-vertical));
+      bottom = Math.max(bottom, Math.ceil(g.y+vertical));
     }
-    return hit;
   }
   function paint(now:number) {
+    if(right<=left || bottom<=top) return false;
     // Clip on physical pixel boundaries, even at fractional browser zoom.
-    const x0 = Math.floor(left*dpr), x1 = Math.ceil(right*dpr);
+    const x0 = Math.max(0,Math.floor(left*dpr)), x1 = Math.min(canvas.width, Math.ceil(right*dpr));
+    const y0 = Math.max(0,Math.floor(top*dpr)), y1 = Math.min(canvas.height, Math.ceil(bottom*dpr));
     front.save();
     front.resetTransform();
     front.beginPath();
-    front.rect(x0,0,x1-x0,canvas.height);
+    front.rect(x0,y0,x1-x0,y1-y0);
     front.clip();
-    front.clearRect(x0,0,x1-x0,canvas.height);
-    front.drawImage(backdrop,0,0);
-    front.scale(dpr,dpr);
-    let nextLeft=width, nextRight=0;
+    front.clearRect(x0,y0,x1-x0,y1-y0);
+    front.drawImage(backdrop,x0,y0,x1-x0,y1-y0,x0,y0,x1-x0,y1-y0);
+    let nextLeft=width, nextRight=0, nextTop=height, nextBottom=0;
     for (const g of cells) {
-      if (g.x+dx*2<left || g.x-dx>right) continue;
+      if (g.x+dx*2<left || g.x-dx>right || g.y+dy*2<top || g.y-dy>bottom) continue;
       const t = Math.max(0,(now-g.start)/duration);
       // Quick impulse, then a gentler return to the exact original cell.
       const pulse = t<1 ? 9.48*t*(1-t)**3 : 0;
@@ -191,15 +192,20 @@ function drawCity(canvas: HTMLCanvasElement) {
         const pad = Math.abs(g.vx)+2*dx;
         nextLeft = Math.min(nextLeft,Math.floor(g.x-pad));
         nextRight = Math.max(nextRight,Math.ceil(g.x+pad));
+        const vertical = Math.abs(g.vy)+2*dy;
+        nextTop=Math.min(nextTop,Math.floor(g.y-vertical));
+        nextBottom=Math.max(nextBottom,Math.ceil(g.y+vertical));
       }
       front.globalAlpha = Math.min(1,g.strength+pulse*.32);
-      const x=Math.round((g.x+g.vx*pulse-2)*dpr)/dpr;
-      const y=Math.round((g.y+g.vy*pulse-1)*dpr)/dpr;
-      front.drawImage(sheet,g.u,g.v,tile,tile,x,y,tile/dpr,tile/dpr);
+      const x=Math.round((g.x+g.vx*pulse-2)*dpr);
+      const y=Math.round((g.y+g.vy*pulse-1)*dpr);
+      front.drawImage(sheet,g.u,g.v,tile,tile,x,y,tile,tile);
     }
     front.restore();
     left=nextLeft;
     right=nextRight;
+    top=nextTop;
+    bottom=nextBottom;
     return right>left;
   }
   paint(0);
@@ -214,20 +220,24 @@ export function AsciiCity() {
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     let city: ReturnType<typeof drawCity>;
     let frame = 0;
+    let pointer: PointerEvent | undefined;
     function tick(now:number) {
+      if (pointer && city) {
+        const box = canvas.getBoundingClientRect();
+        city.scatter(pointer.clientX-box.left,pointer.clientY-box.top,now);
+        pointer=undefined;
+      }
       frame = city?.paint(now) ? requestAnimationFrame(tick) : 0;
     }
     function move(e:PointerEvent) {
       if (!city || reduced.matches) return;
-      const box = canvas.getBoundingClientRect();
-      if (e.clientY < box.top || e.clientY > box.bottom) return;
-      if (city.scatter(e.clientX-box.left,e.clientY-box.top,performance.now()) && !frame) {
-        frame=requestAnimationFrame(tick);
-      }
+      pointer=e;
+      if (!frame) frame=requestAnimationFrame(tick);
     }
     function stop() {
       cancelAnimationFrame(frame);
       frame=0;
+      pointer=undefined;
       city=undefined;
       resize.disconnect();
       footer.removeEventListener('pointerdown',move);

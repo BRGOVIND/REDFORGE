@@ -7,7 +7,7 @@ function glyphs() {
   const strip = document.createElement('canvas');
   strip.width = cellW * alphabet.length;
   strip.height = cellH;
-  const ctx = strip.getContext('2d');
+  const ctx = strip.getContext('2d', {willReadFrequently:true});
   ctx.font = 'bold 10px Consolas, monospace';
   ctx.fillStyle = 'white';
   ctx.textAlign = 'center';
@@ -24,7 +24,7 @@ export function renderSkyline(image, canvas, plate) {
   const source = document.createElement('canvas');
   source.width=width;
   source.height=height;
-  const scene=source.getContext('2d');
+  const scene=source.getContext('2d',{willReadFrequently:true});
   scene.drawImage(image,0,0);
   // Swap lit and unlit panes before sampling. The glass detail and shadows
   // come from the same tower, and a resize never reshuffles the floor plan.
@@ -42,7 +42,7 @@ export function renderSkyline(image, canvas, plate) {
   const rows=Math.round(height/width*cols*cellW/cellH);
   const sample=document.createElement('canvas');
   sample.width=cols; sample.height=rows;
-  const sampler=sample.getContext('2d');
+  const sampler=sample.getContext('2d',{willReadFrequently:true});
   sampler.imageSmoothingQuality='high';
   sampler.drawImage(source,0,0,cols,rows);
   const pixels=sampler.getImageData(0,0,cols,rows).data;
@@ -54,12 +54,16 @@ export function renderSkyline(image, canvas, plate) {
   const ink=glyphs();
   canvas.width=cols*cellW;
   canvas.height=rows*cellH;
-  const ctx=canvas.getContext('2d');
+  // Finish the print on the sampling surface before uploading it. Reading
+  // the large displayed canvas back would stall the first interactive frame.
+  sample.width=canvas.width;
+  sample.height=canvas.height;
+  const ctx=sampler;
   // A finer layer of type fills the mullions and concrete between large glyphs.
   const fine=document.createElement('canvas');
   fine.width=ink.width;
   fine.height=cellH;
-  const small=fine.getContext('2d');
+  const small=fine.getContext('2d',{willReadFrequently:true});
   for(let i=0;i<alphabet.length;i++) {
     small.globalAlpha=.3;
     for(let k=0;k<4;k++) {
@@ -69,6 +73,14 @@ export function renderSkyline(image, canvas, plate) {
     small.globalAlpha=1;
     small.drawImage(ink,i*cellW,0,cellW,cellH,i*cellW,0,cellW,cellH);
   }
+  // Stamp the glyph atlas into one buffer. Dispatching a canvas draw per
+  // character used to block the first frame on slower graphics drivers.
+  const stripPixels = sheet => new Uint32Array(
+    sheet.getContext('2d').getImageData(0,0,sheet.width,cellH).data.buffer
+  );
+  const plain=stripPixels(ink), detailed=stripPixels(fine);
+  const print=ctx.createImageData(canvas.width,canvas.height);
+  const out=new Uint32Array(print.data.buffer);
   for(let row=0;row<rows;row++) {
     for(let col=0;col<cols;col++) {
       const n=row*cols+col;
@@ -99,12 +111,19 @@ export function renderSkyline(image, canvas, plate) {
         }
         if(tone>8 && noise>.35) movable[n]=1;
       }
-      ctx.drawImage(air?ink:fine,glyph*cellW,0,cellW,cellH,col*cellW,row*cellH,cellW,cellH);
+      const strip=air?plain:detailed;
+      let from=glyph*cellW, to=row*cellH*canvas.width+col*cellW;
+      for(let line=0;line<cellH;line++) {
+        for(let x=0;x<cellW;x++) out[to+x]=strip[from+x];
+        from+=ink.width;
+        to+=canvas.width;
+      }
     }
   }
+  ctx.putImageData(print,0,0);
   // Reinforce the type, then color its strokes from the full-resolution plate.
   ctx.globalAlpha=.36;
-  ctx.drawImage(canvas,0,0);
+  ctx.drawImage(sample,0,0);
   ctx.globalAlpha=1;
   ctx.globalCompositeOperation='source-in';
   scene.globalCompositeOperation='lighter';
@@ -117,18 +136,19 @@ export function renderSkyline(image, canvas, plate) {
   ctx.fillStyle='#ffe33580';
   for(const [x,y,w,h] of windows) ctx.fillRect(x-w/2,y-h/2,w,h);
   ctx.restore();
-  ctx.globalCompositeOperation='source-over';
+  const still=ctx.getImageData(0,0,canvas.width,canvas.height);
+  canvas.getContext('2d').putImageData(still,0,0);
   canvas.dataset.plate=String(width);
-  return makeScatter(canvas,movable,cols,rows);
+  return makeScatter(canvas,still,movable,cols,rows);
 }
 
 // Keep an untouched print. Only cells touched by the moving beam get animated.
-function makeScatter(canvas,movable,cols,rows) {
-  const still=document.createElement('canvas');
-  still.width=canvas.width;
-  still.height=canvas.height;
-  still.getContext('2d').drawImage(canvas,0,0);
+function makeScatter(canvas,print,movable,cols,rows) {
   const ctx=canvas.getContext('2d');
+  const {width:stride,height:lines}=canvas;
+  // Keep one immutable snapshot, and reuse a small buffer for the trail.
+  const still=new Uint32Array(print.data.buffer);
+  let patch, buffer;
   // Reuse a cell's direction and motion state on repeated passes.
   const cells=new Array(cols*rows);
   const moving=[];
@@ -140,15 +160,13 @@ function makeScatter(canvas,movable,cols,rows) {
     if(!moving.length && !force) return;
     const dt=Math.min(65,now-last);
     last=now;
-    if(dirty) {
-      ctx.clearRect(...dirty);
-      ctx.drawImage(still,...dirty,...dirty);
-      dirty=null;
-    }
+    const restored=!!dirty;
     if(paused) {
+      if(dirty) ctx.putImageData(print,0,0,...dirty);
+      dirty=null;
       for(const key of moving) key.active=false;
       moving.length=0;
-      return;
+      return restored;
     }
     const [left,top,width,height]=box;
     const stepX=width/cols, stepY=height/rows;
@@ -201,16 +219,48 @@ function makeScatter(canvas,movable,cols,rows) {
       // Even on high refresh displays, let small impulses build up over frames.
       if(!displaced) continue;
       visible.push(k);
-      ctx.clearRect(k.x,k.y,cellW,cellH);
       l=Math.min(l,k.x); t=Math.min(t,k.y);
       r=Math.max(r,k.x+cellW); b=Math.max(b,k.y+cellH);
     }
     moving.length=count;
-    if(!visible.length) return;
-    for(const k of visible) {
-      ctx.drawImage(still,k.x,k.y,cellW,cellH,k.x+k.dx,k.y+k.dy,cellW,cellH);
+    if(!visible.length) {
+      if(dirty) ctx.putImageData(print,0,0,...dirty);
+      dirty=null;
+      return restored;
     }
-    // Include the displaced edges so the last frame restores the exact print.
-    dirty=[l-12,t-12,r-l+24,b-t+24];
+    // Restore the region once, then stamp all moving keys in memory. One
+    // transfer replaces hundreds of clearRect/drawImage calls per pointer frame.
+    l=Math.max(0,l-12); t=Math.max(0,t-12);
+    const pw=Math.min(stride,r+12)-l, ph=Math.min(lines,b+12)-t;
+    if(dirty && (dirty[0]<l || dirty[1]<t || dirty[0]+dirty[2]>l+pw || dirty[1]+dirty[3]>t+ph)) {
+      ctx.putImageData(print,0,0,...dirty);
+    }
+    if(!patch || patch.width<pw || patch.height<ph) {
+      patch=ctx.createImageData(Math.ceil(pw/128)*128,Math.ceil(ph/128)*128);
+      buffer=new Uint32Array(patch.data.buffer);
+    }
+    const pitch=patch.width;
+    for(let j=0;j<ph;j++) {
+      const start=(t+j)*stride+l;
+      buffer.set(still.subarray(start,start+pw),j*pitch);
+    }
+    for(const k of visible) {
+      let pos=(k.y-t)*pitch+k.x-l;
+      for(let j=0;j<cellH;j++,pos+=pitch) buffer.fill(0,pos,pos+cellW);
+    }
+    for(const k of visible) {
+      const x=k.x+Math.round(k.dx)-l, y=k.y+Math.round(k.dy)-t;
+      if(x<0 || y<0 || x+cellW>pw || y+cellH>ph) continue;
+      let src=k.y*stride+k.x, dest=y*pitch+x;
+      for(let j=0;j<cellH;j++,src+=stride,dest+=pitch) {
+        for(let i=0;i<cellW;i++) {
+          const pixel=still[src+i];
+          if(pixel) buffer[dest+i]=pixel;
+        }
+      }
+    }
+    ctx.putImageData(patch,l,t,0,0,pw,ph);
+    dirty=[l,t,pw,ph];
+    return true;
   };
 }

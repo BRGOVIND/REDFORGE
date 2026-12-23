@@ -178,8 +178,14 @@ import { renderSkyline } from './asciiSkyline.js';
     connectedCallback() {
       const find = s => this.querySelector(s);
       const screen = find(':scope > canvas'), ctx = screen.getContext('2d');
-      const beacon=glowSprite(16,[[0,'#f5190c'],[1,'#fe1b0900']]);
-      const roomLight=glowSprite(192,[[0,'#ffdc3080'],[.44,'#ffc11455'],[1,'#ff860000']]);
+      const beacons=wide.beacons.map((_,i)=>{
+        const el=document.createElement('i');
+        el.className='rf-beacon';
+        el.style.animationDelay=(-i/2.7)+'s';
+        return el;
+      });
+      const sky=find('.rf-sky');
+      sky.replaceChildren(...beacons);
       const mask=glowSprite(256,[[0,'#fff'],[.32,'#fffffff5'],[.62,'#ffffff6b'],[1,'#ffffff00']]);
       const spot=glowSprite(256,[[0,'#fffdfa60'],[.25,'#fffdf844'],[.48,'#fffcf32b'],[.72,'#e4edff0c'],[1,'#e4edff00']]);
       const photo=find('.rf-photo');
@@ -188,6 +194,7 @@ import { renderSkyline } from './asciiSkyline.js';
       const image=find('.rf-photo img'), ascii=find('.rf-ascii');
       let scatter, selectedAt=-Infinity;
       const print=()=>{
+        if(!visible) return;
         const next=renderSkyline(image,ascii,portrait.matches?mobileScene:wide);
         if(!next) return;
         scatter=next;
@@ -272,6 +279,7 @@ import { renderSkyline } from './asciiSkyline.js';
         const b=document.createElement('button');
         b.type='button';
         b.className='rf-room';
+        b.style.setProperty('--phase',(-i*2.4/2.3)+'s');
         const pane=document.createElement('canvas');
         pane.setAttribute('aria-hidden','true');
         b.append(pane,fracture(i));
@@ -356,10 +364,14 @@ import { renderSkyline } from './asciiSkyline.js';
       on(window,'scroll',scroll);
 
       // Each lane crosses twice in 15 seconds. Blocking one leaves the other flying.
-      const drones=[
-        {dir:1, flight:-1.2, speed:1},
-        {dir:-1, flight:-4.95, speed:1}
-      ];
+      // Only the tiny drone sprites repaint during idle flight.
+      const drones=[1,-1].map(dir=>{
+        const canvas=document.createElement('canvas');
+        canvas.width=canvas.height=36;
+        canvas.className='rf-drone';
+        sky.append(canvas);
+        return {dir,flight:dir>0?-1.2:-4.95,speed:1,canvas,ctx:canvas.getContext('2d')};
+      });
       function fly(drone,dt) {
         const {dir,flight}=drone;
         const pass=flight/5.2;
@@ -372,14 +384,20 @@ import { renderSkyline } from './asciiSkyline.js';
             ahead>=-10 && Math.abs(light.ty-y)<clearance+5;
           const limit=obstructed ? clamp((ahead-clearance)/34,0,1) : 1;
           drone.speed=limit<.035 ? 0 : Math.min(limit,1-(1-drone.speed)*Math.exp(-dt/180));
-          drawDrone(x,y,dir,drone.speed);
-        } else drone.speed=1;
+          drawDrone(x,y,drone);
+        } else {
+          drone.speed=1;
+          if(!drone.canvas.hidden) drone.canvas.hidden=true;
+        }
         drone.flight=(flight+dt*.001*drone.speed)%7.5;
       }
-      function drawDrone(x,y,dir,speed) {
+      function drawDrone(x,y,{dir,speed,canvas,ctx}) {
         const t=clock/1000, brake=1-speed;
+        if(canvas.hidden) canvas.hidden=false;
+        canvas.style.transform='translate3d('+(x*sx-18)+'px,'+((y+sin(t*6)*(2+brake))*sy-18)+'px,0) scale('+sx+','+sy+')';
+        ctx.clearRect(0,0,36,36);
         ctx.save();
-        ctx.translate(round(x),round(y+sin(t*6)*(2+brake)));
+        ctx.translate(18,18);
         ctx.scale(dir,1);
         ctx.rotate(.08-.23*brake);
         ctx.fillStyle='#828390';
@@ -403,29 +421,39 @@ import { renderSkyline } from './asciiSkyline.js';
         ctx.restore();
       }
 
-      let imageBox;
+      let imageBox, radius;
+      const city=this;
       function resize(){
-        const width=screen.clientWidth, height=screen.clientHeight;
+        const width=city.clientWidth, height=city.clientHeight;
         if(!width||!height)return;
         const unit=Math.max(1,width/1250,height/850);
-        w=screen.width=round(width/unit);
-        h=screen.height=round(height/unit);
+        w=round(width/unit);
+        h=round(height/unit);
         sx=width/w;
         sy=height/h;
+        radius=round(Math.min(w*.17,h*.145));
+        lastX=undefined;
+        screen.width=screen.height=2*radius;
+        screen.style.width=2*radius*sx+'px';
+        screen.style.height=2*radius*sy+'px';
         const plate=portrait.matches?tall:wide;
         paintGlass(find('.rf-spill'),plate);
         print();
         imageBox=[photo.offsetLeft/sx,photo.offsetTop/sy,photo.offsetWidth/sx,photo.offsetHeight/sy];
         scene=skyline(portrait.matches?mobileScene:wide,...imageBox);
+        scene.beacons.forEach(({x,y},i)=>{
+          beacons[i].style.left=x*sx+'px';
+          beacons[i].style.top=y*sy+'px';
+        });
         scene.signs.forEach(({x,y},i)=>{
           labels[i].style.left=x*sx+'px';
           labels[i].style.top=y*sy+'px';
         });
         scene.rooms.forEach((room,i)=>{
           const {x,y,w:rw,h:rh}=room;
-          room.glowX=Math.max(23,rw*.98);
-          room.glowY=Math.max(17,rh*1.32);
           const style=buttons[i].style;
+          style.setProperty('--glow-w',Math.max(46,rw*1.96)*sx+'px');
+          style.setProperty('--glow-h',Math.max(34,rh*2.64)*sy+'px');
           const center=clamp(x*sx,22,width-22);
           style.left=center+'px';
           style.setProperty('--offset',x*sx-center+'px');
@@ -433,7 +461,7 @@ import { renderSkyline } from './asciiSkyline.js';
           style.setProperty('--w',rw*sx+14+'px');
           style.setProperty('--h',rh*sy+14+'px');
         });
-        const box=screen.getBoundingClientRect();
+        const box=city.getBoundingClientRect();
         pageLeft=box.left+scrollX;
         pageTop=box.top+scrollY;
         // Aim the short introductory glint at the actual pane after any rotation.
@@ -463,58 +491,44 @@ import { renderSkyline } from './asciiSkyline.js';
         if(match!==active) show(match);
       }
       function draw(elapsed=0) {
-        const t=clock/1000;
-        ctx.clearRect(0,0,w,h);
-        ctx.save();
-        const radius=Math.min(w*.17,h*.145);
+        for(const drone of drones) {
+          if(paused) drone.canvas.hidden=true;
+          else fly(drone,elapsed);
+        }
         if(inspecting && hovered<0 && light.on && !pinned && !paused) inspect(radius);
         const beam=active>=0 && (pinned || previewing || !mouse) ? scene.rooms[active] : light;
         const intensity=beam===light ? (paused ? 0 : light.alpha) : .85;
         const force=beam===light
           ? (light.on ? Math.min(1,Math.hypot(light.tx-light.x,light.ty-light.y)/30) : 0)
           : Math.max(0,1-(clock-selectedAt)/240);
-        scatter?.(clock,imageBox,beam,radius*.86,force,paused);
-        if(intensity>0 && ascii.dataset.plate) {
-          const {x,y}=beam;
-          ctx.save();
-          ctx.beginPath();
-          ctx.rect(x-radius,y-radius,radius*2,radius*2);
-          ctx.clip();
-          // Sample only the patch beneath the flashlight.
+        const changed=scatter?.(clock,imageBox,beam,radius*.86,force,paused);
+        // Keep the lit area on a separate, beam-sized surface. The surrounding
+        // skyline and the soft window lights can stay composited while it moves.
+        if(!intensity) {
+          if(!screen.hidden) screen.hidden=true;
+          return;
+        }
+        const {x,y}=beam;
+        if(!changed && !screen.hidden && x===lastX && y===lastY && intensity===lastAlpha) return;
+        lastX=x;lastY=y;lastAlpha=intensity;
+        screen.hidden=false;
+        screen.style.transform='translate3d('+((x-radius)*sx)+'px,'+((y-radius)*sy)+'px,0)';
+        screen.style.opacity=intensity;
+        const size=radius*2;
+        ctx.clearRect(0,0,size,size);
+        ctx.save();
+        if(ascii.dataset.plate) {
           const [left,top,width,height]=imageBox;
           const u=ascii.width/width, v=ascii.height/height;
-          ctx.drawImage(ascii,(x-radius-left)*u,(y-radius-top)*v,2*radius*u,2*radius*v,
-            x-radius,y-radius,2*radius,2*radius);
-          ctx.globalAlpha=intensity;
+          ctx.drawImage(ascii,(x-radius-left)*u,(y-radius-top)*v,size*u,size*v,0,0,size,size);
           ctx.globalCompositeOperation='destination-in';
-          ctx.drawImage(mask,x-radius,y-radius,2*radius,2*radius);
-          ctx.restore();
+          ctx.drawImage(mask,0,0,size,size);
         }
-        ctx.globalCompositeOperation='lighter';
-        scene.beacons.forEach(({x,y},i)=>{
-          const pulse=Math.max(0,sin(i+t*2.7))**6;
-          if(pulse<.01) return;
-          ctx.globalAlpha=pulse;
-          ctx.drawImage(beacon,x-8,y-8);
-        });
-        ctx.globalAlpha=1;
-        ctx.globalCompositeOperation='source-over';
-        if(!paused) for(const drone of drones) fly(drone,elapsed);
-        ctx.globalCompositeOperation='lighter';
-        scene.rooms.forEach(({x,y,glowX,glowY},i)=>{
-          // Stagger the light across the facades, leaving the letters legible.
-          const pulse=paused ? .3 : (.5+.5*sin(i*2.4+t*2.3))**3;
-          ctx.globalAlpha=i===active ? 1 : .58+.32*pulse;
-          ctx.drawImage(roomLight,x-glowX,y-glowY,2*glowX,2*glowY);
-        });
-        // A soft white inspection beam trails the real pointer. Room hit tests stay instant.
-        if(intensity>0) {
-          ctx.globalCompositeOperation='screen';
-          ctx.globalAlpha=intensity;
-          ctx.drawImage(spot,beam.x-radius,beam.y-radius,2*radius,2*radius);
-        }
+        ctx.globalCompositeOperation='screen';
+        ctx.drawImage(spot,0,0,size,size);
         ctx.restore();
       }
+      let lastX, lastY, lastAlpha;
       const start=()=>{
         cancelAnimationFrame(frame);
         frame=0;
@@ -531,21 +545,28 @@ import { renderSkyline } from './asciiSkyline.js';
         const dt=previous?Math.min(70,now-previous):16;
         previous=now;
         clock+=dt;
-        const catchUp=1-Math.exp(-dt/92);
+        const catchUp=1-Math.exp(-dt/65);
         light.x+=(light.tx-light.x)*catchUp;
         light.y+=(light.ty-light.y)*catchUp;
         light.alpha+=((light.on?1:0)-light.alpha)*catchUp;
         if(!light.on && light.alpha<.01) light.alpha=0;
+        if(light.on && light.alpha>.997) light.alpha=1;
         const tracking=light.on && Math.abs(light.x-light.tx)+Math.abs(light.y-light.ty)>.3;
-        if (tracking || clock-lastDraw>32) { draw(clock-lastDraw); lastDraw=clock; }
+        if(!tracking) {light.x=light.tx; light.y=light.ty;}
+        if (tracking || clock-lastDraw>31) { draw(clock-lastDraw); lastDraw=clock; }
         frame=requestAnimationFrame(tick);
       }
       const preference=()=>{paused=reduced.matches;start()};
       on(reduced,'change',preference);
       preference();
-      on(image,'load',print);
+      on(image,'load',()=>{print();lastX=undefined;start()});
       const sizeObserver=new ResizeObserver(()=>{resize();start()});
-      const viewObserver=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;start()});
+      const viewObserver=new IntersectionObserver(([entry])=>{
+        visible=entry.isIntersecting;
+        city.classList.toggle('rf-visible',visible);
+        if(visible) print();
+        start();
+      },{rootMargin:'64px'});
       sizeObserver.observe(this);
       sizeObserver.observe(photo);
       on(portrait,'change',resize);

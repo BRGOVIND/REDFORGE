@@ -63,7 +63,6 @@ export function DownloadOrb() {
     const orb=link.current!;
     const canvas=orb.querySelector('canvas')!;
     const ctx=canvas.getContext('2d')!;
-    ctx.setTransform(2,0,0,2,120,120);
     const reduced=matchMedia('(prefers-reduced-motion: reduce)');
     const heading=document.querySelector<HTMLElement>('.rf-copy h1')!;
     const start=performance.now();
@@ -75,7 +74,7 @@ export function DownloadOrb() {
       const elapsed=now-start-holdMs;
       if(elapsed<0) return;
       const t=reduced.matches ? 1 : Math.min(1,elapsed/gatherMs);
-      if(t<1) {
+      if(t<1 && scrollY < height) {
         particles ??= titleParticles(heading,size);
         particles?.draw(t);
       }
@@ -166,6 +165,12 @@ export function DownloadOrb() {
       width=document.documentElement.clientWidth;
       height=innerHeight;
       size=orb.offsetWidth;
+      const pixels=Math.min(240,Math.round(size*Math.max(1.5,devicePixelRatio)));
+      if(canvas.width!==pixels) {
+        canvas.width=canvas.height=pixels;
+        lastPaint=0;
+      }
+      ctx.setTransform(pixels/120,0,0,pixels/120,pixels/2,pixels/2);
       const box=heading.getBoundingClientRect();
       centerY=box.top+scrollY+box.height/2;
       locate();

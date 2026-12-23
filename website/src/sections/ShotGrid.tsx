@@ -72,7 +72,7 @@ function useRipples(paused:boolean) {
       const color=[1,3,5].map(i=>parseInt(ink.slice(i,i+2),16));
       return {element,canvas,ctx,color,visible:false,opened:0,pixels:ctx.createImageData(1,1)};
     });
-    let frame=0, lastIdle=-100, lastHover=-100;
+    let frame=0, lastIdle=-100, timer=0;
     let distance=new Float32Array(), alpha=new Uint8ClampedArray();
     function measure() {
       const first=cards[0].element;
@@ -108,10 +108,10 @@ function useRipples(paused:boolean) {
       card.ctx.putImageData(card.pixels,0,0);
     }
     function draw(now:number) {
-      frame=requestAnimationFrame(draw);
-      if(now-lastHover<41 && now-lastIdle<96) return;
       const active=cards.find(c=>c.visible && c.element.dataset.open==='true');
-      if(now-lastIdle>=96) {
+      // These ripples only need 10 idle updates or 24 hover updates per second.
+      timer=window.setTimeout(()=>{frame=requestAnimationFrame(draw);},active?26:80);
+      if(!active || now-lastIdle>=90) {
         lastIdle=now;
         wave(now,0);
         for(const card of cards) {
@@ -120,14 +120,14 @@ function useRipples(paused:boolean) {
           if(card.visible) paint(card);
         }
       }
-      if(active && now-lastHover>=41) {
-        lastHover=now;
+      if(active) {
         active.opened ||= now;
         wave(now,active.opened);
         paint(active);
       }
     }
     function sync() {
+      clearTimeout(timer);
       cancelAnimationFrame(frame);
       if(!document.hidden && !reduced.matches && cards.some(c=>c.visible)) frame=requestAnimationFrame(draw);
       if(reduced.matches) for(const {ctx,canvas} of cards) ctx.clearRect(0,0,w,canvas.height);
@@ -143,6 +143,7 @@ function useRipples(paused:boolean) {
     reduced.addEventListener('change',sync);
     document.addEventListener('visibilitychange',sync);
     return ()=>{
+      clearTimeout(timer);
       cancelAnimationFrame(frame);
       view.disconnect();
       resize.disconnect();

@@ -47,7 +47,28 @@ rf-city .rf-photo::before {
   content:"";position:absolute;inset:0;mix-blend-mode:soft-light;opacity:.20;
   background:linear-gradient(#100914 0%,#9e212c 30%,#ff3026 64%,#c12a34 91%,#160b14);
 }
-rf-city > canvas {z-index:-2; mix-blend-mode:screen; mask-image:linear-gradient(#000 87%,transparent 100%)}
+rf-city > canvas {z-index:-2;mix-blend-mode:screen;will-change:transform}
+.rf-sky {position:absolute;inset:0;z-index:-2;pointer-events:none}
+.rf-beacon,.rf-drone {position:absolute;left:0;top:0;pointer-events:none}
+.rf-drone {will-change:transform}
+.rf-beacon {
+  width:16px;height:16px;translate:-50% -50%;opacity:0;
+  background:radial-gradient(closest-side,#f5190c,transparent);
+}
+.rf-room::before {
+  content:'';position:absolute;pointer-events:none;
+  width:var(--glow-w);height:var(--glow-h);translate:var(--offset) 0;
+  opacity:.66;background:radial-gradient(closest-side,#ffdc3080,#ffc11455 44%,#ff860000);
+  mix-blend-mode:screen;
+}
+.rf-room[aria-pressed=true]::before {opacity:1}
+@media(prefers-reduced-motion:no-preference) {
+  .rf-beacon {animation:rf-blink 2.33s infinite ease-in-out paused}
+  .rf-room:not([aria-pressed=true])::before {animation:rf-glow 2.73s var(--phase) infinite ease-in-out paused}
+  .rf-visible .rf-beacon,.rf-visible .rf-room:not([aria-pressed=true])::before {animation-play-state:running}
+  @keyframes rf-blink {0%,8%,42%,100% {opacity:0} 25% {opacity:1}}
+  @keyframes rf-glow {0%,50%,100% {opacity:.58} 25% {opacity:.9}}
+}
 rf-city .rf-signs {position:absolute;inset:0;pointer-events:none}
 .rf-signs span {
   --neon:#ff5539; --hot:#ffb09a;

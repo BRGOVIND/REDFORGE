@@ -12,36 +12,33 @@ export function StarMap({id,heading,path,stars}:{id:string; heading:string; path
   const trace=useRef<SVGPathElement>(null);
   const spark=useRef<SVGCircleElement>(null);
   const jump=useRef<(i:number,commit:boolean)=>void>(()=>{});
-  // The second route bends through the three unlabelled belt stars.
-  const route=stars.map(([x,y],i)=> (id==='security' && i===3 ? '351,155 292,176 236,198 ' : '')+x+','+y);
-  const line='M'+route.join(' ');
+  const line='M'+stars.map(([x,y])=>x+','+y).join(' ');
   useEffect(()=>{
     const root=section.current!;
     const pin=root.querySelector<HTMLElement>('.atlas-pin')!;
     const track=trace.current!;
-    const total=track.getTotalLength();
     const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-    let length=0;
-    const stops=route.map((segment,i)=>{
-      let [x,y]=stars[Math.max(0,i-1)];
-      for(const point of segment.split(' ')){
-        const [nx,ny]=point.split(',').map(Number);
-        length+=Math.hypot(nx-x,ny-y);
-        x=nx;y=ny;
-      }
-      return length;
+    // The workflow uses straight segments. Interpolate in SVG coordinates
+    // without querying rendered path geometry during a scroll.
+    let total=0;
+    const stops=stars.map(([x,y],i)=>{
+      if(i) total+=Math.hypot(x-stars[i-1][0],y-stars[i-1][1]);
+      return total;
     });
-    let raf=0, last=-1, start=0, travel=0;
+    track.style.strokeDasharray=String(total+1);
+    let raf=0, last=-1, start=0, travel=0, previous=-1;
     function render(pos:number) {
       const place=Math.max(0,Math.min(stars.length-1,pos));
       const current=Math.round(place);
-      if (last!==current) {set(current);last=current;}
-      const i=Math.floor(place);
-      const dist=reduced.matches ? stops[current] : stops[i]+(place-i)*((stops[i+1]??total)-stops[i]);
-      const point=track.getPointAtLength(dist);
-      track.style.strokeDasharray=dist+' '+(total+1);
-      spark.current!.setAttribute('cx',String(point.x));
-      spark.current!.setAttribute('cy',String(point.y));
+      if(last!==current) {set(current);last=current;}
+      const progress=reduced.matches?current:place;
+      if(progress===previous) return;
+      previous=progress;
+      const i=Math.min(stars.length-2,Math.floor(progress));
+      const lerp=(a:number,b:number)=>a+(progress-i)*(b-a);
+      track.style.strokeDashoffset=String(total+1-lerp(stops[i],stops[i+1]));
+      spark.current!.setAttribute('cx',String(lerp(stars[i][0],stars[i+1][0])));
+      spark.current!.setAttribute('cy',String(lerp(stars[i][1],stars[i+1][1])));
     }
     function update(){
       raf=0;
@@ -66,7 +63,7 @@ export function StarMap({id,heading,path,stars}:{id:string; heading:string; path
     resize.observe(document.body);
     window.addEventListener('scroll',schedule,{passive:true});
     return ()=>{resize.disconnect();cancelAnimationFrame(raf);window.removeEventListener('scroll',schedule)};
-  },[id,line,stars.length]);
+  },[stars]);
   return (
     <section id={id} className="atlas" ref={section} >
       <div className="atlas-pin">

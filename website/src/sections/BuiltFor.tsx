@@ -15,7 +15,7 @@ function ink(span: HTMLElement) {
   const canvas = document.createElement('canvas');
   canvas.width = Math.ceil(rect.width);
   canvas.height = Math.ceil(rect.height);
-  const ctx = canvas.getContext('2d')!;
+  const ctx = canvas.getContext('2d', {willReadFrequently:true})!;
   const style = getComputedStyle(span);
   ctx.font = style.fontWeight + ' ' + style.fontSize + ' ' + style.fontFamily;
   ctx.letterSpacing = style.letterSpacing==='normal' ? '0px' : style.letterSpacing;

@@ -10,7 +10,6 @@ import { Local } from './sections/Local';
 import { QuickInstall } from './sections/QuickInstall';
 import { Download } from './sections/Download';
 import { Footer } from './components/Footer';
-import { PageMotion } from './components/PageMotion';
 import { DownloadOrb } from './components/DownloadOrb';
 
 export default function App() {
@@ -42,7 +41,6 @@ export default function App() {
         </details>
       </main>
       <Footer />
-      <PageMotion />
       {entered && <DownloadOrb />}
     </div>
   );
