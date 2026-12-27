@@ -148,12 +148,14 @@
   .forge-chip:is(:hover, :focus-visible) svg { color: var(--tint); transform: translateY(-2px); }
   .forge-hammer { animation: forge-swing 1200ms both; }
   @keyframes forge-swing {
-    0% { transform: rotate(-61deg); }
-    8% { transform: rotate(-58deg); animation-timing-function: cubic-bezier(.52,0,.83,.34); }
-    25% { transform: rotate(-90deg); animation-timing-function: ease-out; }
-    34% { transform: rotate(-81deg); }
-    41% { transform: rotate(-83deg); animation-timing-function: ease-in-out; }
-    100% { transform: rotate(-61deg); }
+    0% { transform: translate(0,0) rotate(-65deg); animation-timing-function: ease-out; }
+    /* Draw the grip back, then accelerate right up to contact. */
+    12% { transform: translate(1.5cqw,1cqw) rotate(-59deg); animation-timing-function: cubic-bezier(.42,0,.77,.37); }
+    30% { transform: translate(0,var(--contact)) rotate(-90deg); animation-timing-function: ease-out; }
+    32% { transform: translate(0,calc(var(--contact) + 1.45cqw)) rotate(-90deg); animation-timing-function: cubic-bezier(.18,.61,.45,1); }
+    40% { transform: translate(.14cqw,.35cqw) rotate(-83deg); animation-timing-function: ease-in-out; }
+    48% { transform: translate(0,.22cqw) rotate(-86deg); animation-timing-function: cubic-bezier(.36,0,.25,1); }
+    92%,100% { transform: translate(0,0) rotate(-65deg); }
   }
   .forge-anvil { animation: forge-jolt 250ms var(--impact) ease-out both; }
   @keyframes forge-jolt {
