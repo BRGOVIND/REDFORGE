@@ -77,3 +77,5 @@ html:has(.rf-portal[open]) {overflow:hidden}
 .rf-verdict div+div {color:var(--signal)}
 .rf-verdict span {display:inline-block;white-space:pre;animation:rf-shatter .74s 1.76s ease-in both}
 @keyframes rf-shatter {to{transform:translate(var(--dx),var(--dy)) rotate(140deg) scale(.25);opacity:0}}
+.rf-portal[open].leaving {animation:rf-return .65s 2.18s ease-in forwards}
+@keyframes rf-return {to{transform:scale(.08);opacity:0}}
