@@ -8,3 +8,6 @@
 .landing-night main #top {height:200svh;padding:0;position:relative;background:transparent}
 .rf-stage {--advance:0;position:sticky;top:0;height:100svh;overflow:clip;isolation:isolate;
 }
+.rf-stage::before {content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
+  mask-image:linear-gradient(black 76%,transparent);
+  background:radial-gradient(ellipse at 22% 100%,#853c3633,transparent 47%),radial-gradient(ellipse at 48% 50%,#51596b38,transparent 65%)}
