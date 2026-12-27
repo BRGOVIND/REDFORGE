@@ -57,7 +57,11 @@
   }
   #local h2:nth-child(2)>span {--from:calc(var(--room) * -.5);--to:calc(var(--room) * .08)}
   #local h2:last-child>span {--from:calc(var(--room) * -.5);--to:calc(var(--room) * .12)}
+  @supports (animation-timeline:view()) {
+    #local h2>span {animation:local-drift linear both;animation-timeline:--local-type}
+  }
 }
+@keyframes local-drift {from {transform:translateX(var(--from))} to {transform:translateX(var(--to))}}
 .terminal-panel summary {width:fit-content;margin:0 auto 44px;color:var(--milk)}
 .terminal-panel[open] summary {font-size:0}
 .terminal-panel[open] summary::after {content:'Close terminal preview';font-size:16px}
