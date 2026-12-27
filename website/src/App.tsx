@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
 import { Entry } from './components/Entry';
+import { NeuralField } from './components/NeuralField';
 import { Nav } from './components/Nav';
 import { ShotGrid } from './sections/ShotGrid';
 import { Hero } from './sections/Hero';
@@ -27,6 +28,7 @@ export default function App() {
     <div className="grain landing-night relative min-h-screen">
       <Nav visible={entered} logoRef={logoRef} onReplay={replayEntry} />
       {!entered && <Entry logoRef={logoRef} onDone={finishEntry} />}
+      {entered && <NeuralField />}
       <main>
         <Hero started={entered} />
         <ShotGrid />
