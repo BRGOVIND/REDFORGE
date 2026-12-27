@@ -39,6 +39,12 @@
   position:relative;font-size:min(8.85vw,16svh);line-height:1.12;white-space:nowrap;
   border-bottom:1px dotted #b9b3bf38;
 }
+#local h2:first-child::after,#local h2:last-child::after {
+  content:"";position:absolute;right:3%;bottom:-5px;width:9px;height:9px;
+  background:radial-gradient(circle,#8b8490 2px,transparent 3px),
+    linear-gradient(#8b8490,#8b8490) center/1px 100% no-repeat,
+    linear-gradient(#8b8490,#8b8490) center/100% 1px no-repeat;
+}
 #local h2>span {display:block;width:max-content;margin:auto}
 .landing-night #local h2:nth-child(2){color:var(--signal)}
 .landing-night #local p {max-width:min(45ch,86%);margin:clamp(36px,6vw,96px) auto 0}
