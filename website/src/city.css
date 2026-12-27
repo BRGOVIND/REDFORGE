@@ -311,3 +311,4 @@ rf-city .rf-room.repaired::after {
     radial-gradient(#673825 21%,transparent 29%) center/3px 3px,#e7b78d;
   box-shadow:inset 0 0 1px #fff7d7,0 1px 3px #000c;
 }
+rf-city .rf-room.repaired::before {display:none}
