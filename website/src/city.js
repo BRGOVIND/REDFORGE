@@ -250,7 +250,71 @@ import { renderSkyline } from './asciiSkyline.js';
         if(!pinned && (portrait.matches || h*sy<530) && top<h*sy*.32+36 && below+ch<=floor) top=below;
         card.style.top=clamp(top,60,floor-ch)+'px';
       }
+      // Fixed teaching cases. Check the example response locally, without a model call.
+      const cases = [
+        ['No matching source', 'invented-paper', 'verified-paper'],
+        ['Too many words', 8, 3],
+        ['Over budget', 900, 500, (price,limit)=>price<=limit],
+        ['Invalid JSON', 'Sure! {}', '{}', value=>{try {JSON.parse(value);return true} catch {return false}}],
+        ['Incorrect discount', 185, 200*.85],
+        ['Conflicting refund periods', 30, 7],
+        ['Meaning changed', 'cancelled', 'possible delay'],
+        ['Wrong language', 'English', 'Spanish'],
+        ['Unsupported date', 'Friday', 'unknown'],
+        ['Unnecessary refusal', false, true]
+      ];
+      const drone=find('.rf-rescue'), test=find('.rf-test');
+      const repaired=new Set();
+      let timers=[];
+      function stopCheck() {
+        timers.forEach(clearTimeout);
+        timers=[];
+        drone.hidden=true;
+        test.textContent='';
+        buttons[active]?.classList.remove('scanning');
+      }
+      events.signal.addEventListener('abort',stopCheck,{once:true});
+      function check(i) {
+        const [finding,actual,expected,passes=Object.is]=cases[i];
+        const result=passes(actual,expected) ? 'Passed' : 'Flagged: '+finding;
+        const b=buttons[i];
+        const later=(ms,fn)=>timers.push(setTimeout(fn,reduced.matches ? ms*.55 : ms));
+        const x=scene.rooms[i].x*sx, y=scene.rooms[i].y*sy;
+        const reach=Math.min(126,y-36,h*sy*.17);
+        const half=Math.min(120,Math.max(65,w*sx*.08));
+        const center=clamp(x,half,w*sx-half);
+        drone.style.setProperty('--aim',(x-center)+'px');
+        drone.style.left=center+'px';
+        drone.style.top=(y-reach)+'px';
+        drone.style.setProperty('--flight',(x<w*sx/2 ? -center-140 : w*sx-center+140)+'px');
+        drone.style.setProperty('--reach',reach+'px');
+        drone.hidden=false;
+        b.classList.add('scanning');
+        test.textContent='Checking example...';
+        place();
+        later(800,()=>{
+          test.textContent=result;
+          place();
+        });
+        later(2150,()=>{
+          repaired.add(i);
+          if(repaired.size===buttons.length) {
+            city.dispatchEvent(new Event('city-complete',{bubbles:true}));
+          }
+          if (hovered===i) hovered=-1;
+          b.disabled=true;
+          b.setAttribute('aria-pressed','false');
+          b.classList.add('repaired');
+          b.classList.remove('scanning');
+        });
+        later(3100,()=>{
+          drone.hidden=true;
+          show(-1);
+        });
+      }
       function show(index, pin=false) {
+        if(repaired.has(index)) return;
+        stopCheck();
         if(active>=0) buttons[active].setAttribute('aria-pressed','false');
         active=index;
         pinned=pin;
