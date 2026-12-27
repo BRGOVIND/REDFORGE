@@ -16,8 +16,14 @@
   background:
     radial-gradient(ellipse 48% 30% at 50% 57%, #e53e202b, transparent),
     radial-gradient(ellipse 48% 8% at 50% 94%, #000b, transparent);
-  --impact: 300ms;
+  --contact: -.35cqw;
+  --impact: 360ms; /* 30% of the 1200ms swing */
 }
+/* Allow for the empty space above each mark in its 24-unit viewBox. */
+.forge-stage[data-model="mistral"] { --contact: .94cqw; }
+.forge-stage[data-model="qwen"] { --contact: -.08cqw; }
+.forge-stage[data-model="gemma"] { --contact: .74cqw; }
+.forge-stage[data-model="deepseek"] { --contact: 2cqw; }
 .forge-stage > svg { width: 100%; height: 100%; }
 .forge-stage[data-visible='false'] *,
 .forge-stage[data-visible='false'] *::before { animation-play-state: paused; }
