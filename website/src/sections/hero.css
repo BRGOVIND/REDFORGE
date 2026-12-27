@@ -70,3 +70,4 @@ html:has(.rf-portal[open]) {overflow:hidden}
 .rf-portal::backdrop {background:transparent}
 .rf-portal[open] {animation:rf-zoom 1.2s cubic-bezier(.66,0,.19,1) both}
 @keyframes rf-zoom {0%,40% {opacity:0;transform:scale(.05) perspective(900px) rotateX(35deg)} 57% {opacity:1} 100% {transform:none}}
+.rf-portal rf-city {height:100%;min-height:0}
