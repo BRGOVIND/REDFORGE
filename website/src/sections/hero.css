@@ -17,3 +17,4 @@
 .rf-front h1 {font:400 min(3.35vw,5.7svh)/1.02 Block, sans-serif;text-transform:uppercase}
 .rf-brand span,.rf-begin h2 span {color:var(--signal)}
 .rf-brand {font:400 min(15vw,23svh)/1 Block,sans-serif;text-transform:uppercase;letter-spacing:-.018em}
+.rf-front p,.rf-begin p {font-size:clamp(16px,1.4vw,23px);color:var(--copy);line-height:1.48;margin:1em auto 0;max-width:85vw}
