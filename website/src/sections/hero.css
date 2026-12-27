@@ -59,3 +59,4 @@
 .rf-keys [data-key=return] {color:#ffb58c}
 .rf-invite {position:absolute;left:0;bottom:-4em;padding:10px;color:var(--milk);pointer-events:auto;font-size:15px;white-space:nowrap}
 .unfold .rf-invite {visibility:hidden}
+.rf-stage:not(.unfold) .rf-spark {top:90%;color:#ffcc75}
