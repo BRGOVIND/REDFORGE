@@ -35,3 +35,4 @@
   transform:rotateX(76deg);transform-origin:top;top:77%;border-radius:.8cqw .8cqw 3.2cqw 3.2cqw;
 }
 .rf-deck:before {content:"";position:absolute;inset:6% 2% 38%;background:radial-gradient(#0f0f13 25%,transparent 32%) center/2px 2px;mask-image:linear-gradient(90deg,black 7%,transparent 7% 93%,black 93%)}
+.rf-deck:after {content:"";position:absolute;inset:97% 39% 0;background:linear-gradient(#111116,#464249);border-radius:1cqw 1cqw 0 0}
