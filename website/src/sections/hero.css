@@ -25,3 +25,5 @@
 .rf-laptop {--size:min(42vw,66svh);
   width:var(--size);aspect-ratio:1.28;position:absolute;left:calc(5% + var(--advance)*2%);bottom:calc(13% + var(--advance)*37%);
   transform:translateY(calc(var(--advance)*50%));container-type:inline-size;pointer-events:none}
+.rf-hardware {display:block;position:absolute;inset:0;perspective:245cqw;transform-origin:bottom left;
+  transform:scale(calc(.35 + var(--advance)*.65)) rotateZ(calc(-7deg + var(--advance)*7deg));pointer-events:none}
