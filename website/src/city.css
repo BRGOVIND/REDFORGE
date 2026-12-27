@@ -297,3 +297,4 @@ rf-city .rf-step output { min-width: 4.6em; text-align: center }
 .rf-test:not(:empty) {display:block;color:#ffcf79;font-size:14px;margin-top:9px}
 .rf-rescue {position:absolute;width:clamp(130px,16vw,240px);translate:-50% -74%;z-index:1;pointer-events:none}
 .rf-rescue svg {width:100%;position:relative;filter:drop-shadow(0 2px 5px #e53a22aa)}
+.rf-beam {position:absolute;top:74%;left:0;width:100%;height:calc(var(--reach) + 10px);background:linear-gradient(#fff6d5,#ffe08448 75%,#fff2bdb0);clip-path:polygon(47% 0,53% 0,calc(73% + var(--aim)) 100%,calc(27% + var(--aim)) 100%)}
