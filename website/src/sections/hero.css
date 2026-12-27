@@ -43,3 +43,8 @@
 .rf-metal {transform:rotateX(180deg);color:#18171b;background:linear-gradient(126deg,#e1b891,#726663 12%,#2b2b31 54%,#645153 97%,#ff8957);
   box-shadow:inset 0 0 0 .45cqw #f8c789,inset .6cqw -.8cqw 1cqw #fff3,0 0 1cqw #19171c,0 0 9cqw #ffae3670,0 3cqw 15cqw #e5302199}
 .rf-metal svg {filter:drop-shadow(0 .26cqw .12cqw #fff6)}
+.rf-display {border:1.35cqw solid #08080a;border-bottom-width:2.2cqw;outline:.24cqw solid #a3a0a2;overflow:hidden;
+  background:linear-gradient(118deg,#fff2,transparent 46%),radial-gradient(ellipse 93% 110% at 97% 125%,#0e050e 51%,#651524 59%,#ff6851 60%,transparent 61%),
+    radial-gradient(ellipse 90% 130% at 4% -42%,#09070e 55%,#ac2430 72%,#ff9863 73%,#581024 74%,transparent 86%),
+    linear-gradient(137deg,#ed5934,#410d23 50%,#100c1b 75%);
+  box-shadow:0 0 10cqw #fe3b2228,0 .6cqw #08080c}
