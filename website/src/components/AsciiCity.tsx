@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 
 // Match the five silhouettes in the hero. Keep the pattern stable on resize.
 function drawCity(canvas: HTMLCanvasElement) {
+  const light = document.documentElement.dataset.theme === 'light';
   const { clientWidth: width, clientHeight: height } = canvas;
   if (!width || !height) return;
   const dpr = Math.min(devicePixelRatio, 2);
@@ -114,8 +115,8 @@ function drawCity(canvas: HTMLCanvasElement) {
     ctx.clearRect(signX-signWidth/2,signY-dy*.84,signWidth,dy*1.68);
     ctx.globalAlpha = .98;
     ctx.shadowColor = '#ff2f25';
-    ctx.shadowBlur = 5;
-    ctx.fillStyle = '#ffb4a3';
+    ctx.shadowBlur = light ? 0 : 5;
+    ctx.fillStyle = light ? '#792b25' : '#ffb4a3';
     ctx.fillText(names[index],signX,signY,signWidth-3);
     ctx.restore();
   });
@@ -243,7 +244,10 @@ export function AsciiCity() {
       footer.removeEventListener('pointerdown',move);
       footer.removeEventListener('pointermove',move);
     }
-    const resize = new ResizeObserver(() => { city=drawCity(canvas); });
+    const redraw = () => { city=drawCity(canvas); };
+    const resize = new ResizeObserver(redraw);
+    const theme = new MutationObserver(() => { if (city) redraw(); });
+    theme.observe(document.documentElement, { attributes:true, attributeFilter:['data-theme'] });
     const visible = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) { stop(); return; }
       resize.observe(canvas);
@@ -251,7 +255,7 @@ export function AsciiCity() {
       footer.addEventListener('pointermove',move,{passive:true});
     }, {rootMargin: '200px'});
     visible.observe(canvas);
-    return () => { visible.disconnect(); stop(); };
+    return () => { visible.disconnect(); theme.disconnect(); stop(); };
   }, []);
   return <canvas className="ascii-city" ref={ref} aria-hidden="true" />;
 }

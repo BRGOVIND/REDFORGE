@@ -170,7 +170,7 @@ rf-city { background: linear-gradient(#08080d,#0b0a10) }
 [data-theme=light] #download :is(.bg-char\/60,.bg-char\/40) {background-color:#ffffffdf}
 [data-theme=light] #download :is(.label,.text-bone) {color:var(--milk)}
 [data-theme=light] .site-credits {text-shadow:0 0 6px white,0 0 3px white}
-[data-theme=light] .ascii-city {filter:contrast(1.4) brightness(.65)}
+[data-theme=light] .ascii-city {filter:saturate(.74)}
 [data-theme=light] :is(.shot,.rf-portal,.glow-forge,.screenshot-viewer) {--milk:#fafbff;--copy:#d3d7e0;--signal:#ff5955;color:var(--milk);color-scheme:dark}
 [data-theme=light] .landing-night .glow-forge {background:#191c24}
 [data-theme=light] .landing-night .thermo-home svg path:not(.forge-flame) {stroke:var(--milk)}
