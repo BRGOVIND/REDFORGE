@@ -166,9 +166,9 @@
   .forge-piece { animation: forge-temper 780ms var(--impact) ease-out both; }
   @keyframes forge-temper {
     0% { color: #8e828a; }
-    6% { color: #fffce3; transform: scale(1.14, .78); }
-    21% { color: #ffd89e; transform: scale(.98, 1.04); }
-    100% { transform: scale(1); }
+    3% { color: #fffce3; transform: translateY(.32cqw) scale(1.08,.86); }
+    15% { color: #ffd89e; transform: scale(.99,1.02); }
+    30%,100% { transform: scale(1); }
   }
   .forge-sparks::before { animation: forge-flash 490ms var(--impact) ease-out; }
   @keyframes forge-flash {
