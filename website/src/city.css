@@ -296,3 +296,4 @@ rf-city .rf-step output { min-width: 4.6em; text-align: center }
 @keyframes rf-show { from { opacity: 0; translate: 0 8px } }
 .rf-test:not(:empty) {display:block;color:#ffcf79;font-size:14px;margin-top:9px}
 .rf-rescue {position:absolute;width:clamp(130px,16vw,240px);translate:-50% -74%;z-index:1;pointer-events:none}
+.rf-rescue svg {width:100%;position:relative;filter:drop-shadow(0 2px 5px #e53a22aa)}
