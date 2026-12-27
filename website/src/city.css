@@ -302,3 +302,12 @@ rf-city .rf-room.scanning:not(.repaired) svg {opacity:1;filter:drop-shadow(0 0 1
 rf-city .rf-room.repaired svg {opacity:0}
 rf-city .rf-room.repaired {pointer-events:none;opacity:1}
 rf-city .rf-room.repaired canvas {opacity:1;filter:grayscale(.9) brightness(.22);box-shadow:none}
+rf-city .rf-room.repaired::after {
+  content:"";position:absolute;translate:var(--offset) 0;rotate:-32deg;width:clamp(17px,calc(var(--w)*.5),32px);
+  aspect-ratio:2.85;border-radius:99px;
+  background:linear-gradient(#fff5,transparent 36%,#4b1f113d),
+    linear-gradient(90deg,transparent 30%,#78402588 31%,#ffe3bf88 34%,#dea98166 65%,#69321688 69%,transparent 70%),
+    repeating-linear-gradient(45deg,#76432930 0 .6px,transparent .6px 1.4px),
+    radial-gradient(#673825 21%,transparent 29%) center/3px 3px,#e7b78d;
+  box-shadow:inset 0 0 1px #fff7d7,0 1px 3px #000c;
+}
