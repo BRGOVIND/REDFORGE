@@ -548,6 +548,7 @@ import { renderSkyline } from './asciiSkyline.js';
       function inspect(radius) {
         let match=-1, best=Infinity;
         for(let i=0;i<scene.rooms.length;i++) {
+          if(repaired.has(i)) continue;
           const room=scene.rooms[i];
           const dx=Math.max(0,Math.abs(light.x-room.x)-room.w/2);
           const dy=Math.max(0,Math.abs(light.y-room.y)-room.h/2);
