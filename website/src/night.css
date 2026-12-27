@@ -82,7 +82,7 @@ rf-city { background: linear-gradient(#08080d,#0b0a10) }
 .landing-night :is(h2,h3) {overflow-wrap:break-word}
 .landing-night:has(.thermo.is-scrolled)::before {
   position:fixed;content:'';inset:0 0 auto;height:76px;z-index:41;pointer-events:none;
-  background:linear-gradient(#0b0a10fa 0 48%,transparent);
+  background:linear-gradient(var(--paper) 0 48%,transparent);
 }
 @media(max-width:759px) {
   .landing-night .rf-controls { transition:opacity .2s }
