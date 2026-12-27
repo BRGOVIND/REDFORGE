@@ -22,3 +22,6 @@
 .rf-begin small {font-size:15px;color:var(--copy)}
 .landing-night .rf-begin h2 {font-size:min(5.3vw,10svh);margin:.25em 0}
 .rf-begin p {max-width:35ch;margin-left:0}
+.rf-laptop {--size:min(42vw,66svh);
+  width:var(--size);aspect-ratio:1.28;position:absolute;left:calc(5% + var(--advance)*2%);bottom:calc(13% + var(--advance)*37%);
+  transform:translateY(calc(var(--advance)*50%));container-type:inline-size;pointer-events:none}
