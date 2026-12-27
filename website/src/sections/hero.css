@@ -79,3 +79,14 @@ html:has(.rf-portal[open]) {overflow:hidden}
 @keyframes rf-shatter {to{transform:translate(var(--dx),var(--dy)) rotate(140deg) scale(.25);opacity:0}}
 .rf-portal[open].leaving {animation:rf-return .65s 2.18s ease-in forwards}
 @keyframes rf-return {to{transform:scale(.08);opacity:0}}
+@media(max-width:720px) and (orientation:portrait) {
+  .rf-front h1 {font-size:6vw}
+  .rf-front p {max-width:28ch}
+  .rf-laptop {--size:min(73vw,49svh);left:calc(7% + var(--advance)*6.5%);bottom:calc(12% + var(--advance)*23%)}
+  .rf-begin {left:7%;width:86%;top:26%;text-align:center}
+  .landing-night .rf-begin h2 {font-size:min(9vw,6svh)}
+  .rf-begin p {margin:auto;font-size:15px}
+  .rf-invite {bottom:-3.7em}
+  .rf-hardware {transform:scale(calc(.48 + var(--advance)*.52)) rotateZ(calc(-7deg + var(--advance)*7deg))}
+  .rf-verdict {font-size:5.9vw}
+}
