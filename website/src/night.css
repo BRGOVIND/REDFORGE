@@ -89,7 +89,7 @@ rf-city { background: linear-gradient(#08080d,#0b0a10) }
   .landing-night:has(.thermo.is-scrolled) .rf-controls { opacity:var(--hint-opacity,1) }
 }
 
-.landing-night #product-tour { border-top:0;background:var(--paper) }
+.landing-night #product-tour { border-top:0;background:transparent }
 
 .site-footer { --skyline:clamp(220px,23vw,396px) }
 .site-footer > div { padding-bottom:var(--skyline) }
