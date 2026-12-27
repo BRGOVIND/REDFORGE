@@ -1,7 +1,8 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { lazy, memo, Suspense, useEffect, useRef, useState } from 'react';
 import './hero.css';
 
-const City = lazy(() => import('./CityDemo'));
+const loadCity = () => import('./CityDemo');
+const City = memo(lazy(loadCity));
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const rows = [
@@ -14,7 +15,7 @@ const rows = [
 ];
 const widths: Record<string,number> = { tab:1.5, delete:1.5, caps:1.85, return:1.85, shift:2.45, space:5.7 };
 
-function Keyboard() {
+const Keyboard = memo(function Keyboard() {
   return <span className="rf-keys" onPointerDown={event=>{
     const cap = event.target as HTMLElement;
     if (!cap.dataset.key) return;
@@ -32,13 +33,14 @@ function Keyboard() {
       </i>)}
     </span>)}
   </span>;
-}
+});
 
 export function Hero({ started }: { started: boolean }) {
   const stage = useRef<HTMLDivElement>(null);
   const laptop = useRef<HTMLButtonElement>(null);
   const modal = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
+  const [scrolls, setScrolls] = useState(0);
   const [leaving, setLeaving] = useState(false);
 
   useEffect(() => {
@@ -52,7 +54,7 @@ export function Hero({ started }: { started: boolean }) {
       if (previous === t) return;
       previous = t;
       el.style.setProperty('--advance', String(t));
-      el.classList.toggle('unfold', t > .52);
+      el.toggleAttribute('data-unfold', t > .52);
     }
     function queue() { if (!frame) frame = requestAnimationFrame(position); }
     position();
@@ -75,6 +77,7 @@ export function Hero({ started }: { started: boolean }) {
     const dialog = modal.current!;
     const rect = laptop.current!.querySelector('.rf-lid')!.getBoundingClientRect();
     dialog.style.setProperty('--origin', (rect.x+rect.width/2)+'px '+(rect.y+rect.height/2)+'px');
+    setScrolls(0);
     dialog.showModal();
     dialog.focus({preventScroll:true});
     setOpen(true);
@@ -83,16 +86,43 @@ export function Hero({ started }: { started: boolean }) {
   useEffect(() => {
     if (!open) return;
     const dialog = modal.current!;
-    let y = 0;
+    let count = 0, startY = 0, swiped = false;
+    let lastWheel = -Infinity, distance = 0, counted = false;
     const leave = () => setLeaving(true);
-    const wheel = (e: WheelEvent) => { if (!e.ctrlKey && Math.abs(e.deltaY)>2) leave(); };
-    const touch = (e: TouchEvent) => { y = e.touches[0].clientY; };
-    const swipe = (e: TouchEvent) => { if (Math.abs(e.touches[0].clientY-y)>45) leave(); };
+    const reset = () => { count = 0; setScrolls(0); };
+    const advance = () => {
+      if (++count >= 3) { setScrolls(0); leave(); }
+      else setScrolls(count);
+    };
+    // A trackpad flick can send dozens of wheel events, including inertia.
+    const wheel = (e: WheelEvent) => {
+      if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      if (e.timeStamp - lastWheel > 165) {
+        counted = false;
+        distance = 0;
+      }
+      lastWheel = e.timeStamp;
+      if (counted) return;
+      distance += e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1);
+      if (distance >= 40) { counted = true; advance(); }
+      else if (distance <= -40) { counted = true; reset(); }
+    };
+    const touch = (e: TouchEvent) => { startY = e.touches[0].clientY; swiped = false; };
+    const swipe = (e: TouchEvent) => {
+      if (swiped || e.touches.length !== 1) return;
+      const dy = startY - e.touches[0].clientY;
+      if (Math.abs(dy) < 48) return;
+      swiped = true;
+      if (dy > 0) advance(); else reset();
+    };
     const keys = (e: KeyboardEvent) => {
-      if (['PageDown','PageUp','ArrowDown','ArrowUp'].includes(e.key)) leave();
+      if (e.repeat) return;
+      if (e.key === 'PageDown' || e.key === 'ArrowDown') advance();
+      if (e.key === 'PageUp' || e.key === 'ArrowUp') reset();
     };
     const events = new AbortController();
     const opts = {signal:events.signal, passive:true};
+    dialog.addEventListener('click', reset, opts);
     dialog.addEventListener('touchstart', touch, opts);
     dialog.addEventListener('touchmove', swipe, opts);
     dialog.addEventListener('keydown', keys, opts);
@@ -108,7 +138,6 @@ export function Hero({ started }: { started: boolean }) {
       modal.current!.close();
       setOpen(false);
       setLeaving(false);
-      laptop.current?.focus({preventScroll:true});
     }, reduced() ? 2150 : 2850);
     return () => clearTimeout(timer);
   }, [leaving]);
@@ -127,6 +156,12 @@ export function Hero({ started }: { started: boolean }) {
           <p>A model can sound right and still be wrong. Open the laptop and pick a yellow window to see how.</p>
         </div>
         <button type="button" ref={laptop} disabled={!started} className="rf-laptop"
+          onPointerDown={e=>e.currentTarget.removeAttribute('data-keyboard')}
+          onKeyDown={e=>e.currentTarget.setAttribute('data-keyboard','')}
+          onPointerEnter={()=>void loadCity()} onFocus={e=>{
+            if(e.currentTarget.matches(':focus-visible') && !open) e.currentTarget.setAttribute('data-keyboard','');
+            void loadCity();
+          }}
           onClick={event=>{
             const target = event.target as HTMLElement;
             if (target.closest('.rf-keys') && target.dataset.key!=='return') return;
@@ -152,7 +187,7 @@ export function Hero({ started }: { started: boolean }) {
         onCancel={e=>{e.preventDefault();setLeaving(true)}}>
         {open && <>
           <Suspense fallback={<p>Opening model city…</p>}><City/></Suspense>
-          <div className="rf-demo-bar"><span>Demo · Select a yellow window</span>
+          <div className="rf-demo-bar"><span role="status">{scrolls ? (scrolls === 1 ? '2 more scrolls to finish' : '1 more scroll to finish') : 'Demo · Select a yellow window'}</span>
             <button onClick={()=>setLeaving(true)}>Finish ×</button>
           </div>
           {leaving && <div className="rf-verdict" role="status">

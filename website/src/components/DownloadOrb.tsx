@@ -175,8 +175,10 @@ export function DownloadOrb() {
       centerY=box.top+scrollY+box.height/2;
       locate();
     }
+    const portal = document.querySelector<HTMLDialogElement>('.rf-portal');
     let time=0;
     function animate(now:number) {
+      if (portal?.open) return;
       const dt=Math.min(65,now-previous);
       previous=now;
       const still=reduced.matches;
@@ -246,6 +248,7 @@ export function DownloadOrb() {
     window.addEventListener('resize',reset,opts);
     window.addEventListener('scroll',scroll,opts);
     document.querySelector('#download')?.addEventListener('transitionend',scroll,opts);
+    portal?.addEventListener('close',reset,opts);
     reduced.addEventListener('change',reset,opts);
     const layout=new ResizeObserver(reset);
     layout.observe(document.body);

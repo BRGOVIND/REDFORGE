@@ -23,8 +23,8 @@
 .landing-night .rf-begin h2 {font-size:min(5.3vw,10svh);margin:.25em 0}
 .rf-begin p {max-width:35ch;margin-left:0}
 .rf-laptop {--size:min(42vw,66svh);
-  width:var(--size);aspect-ratio:1.28;position:absolute;left:calc(5% + var(--advance)*2%);bottom:calc(13% + var(--advance)*37%);
-  transform:translateY(calc(var(--advance)*50%));container-type:inline-size;pointer-events:none}
+  width:var(--size);aspect-ratio:1.28;position:absolute;left:5%;bottom:13%;--dx:2vw;--dy:37svh;
+  transform:translate3d(calc(var(--advance)*var(--dx)),calc(var(--advance)*(50% - var(--dy))),0);container-type:inline-size;pointer-events:none}
 .rf-hardware {display:block;position:absolute;inset:0;perspective:245cqw;transform-origin:bottom left;
   transform:scale(calc(.35 + var(--advance)*.65)) rotateZ(calc(-7deg + var(--advance)*7deg));pointer-events:none}
 .rf-deck,.rf-lid,.rf-metal,.rf-display {display:block;position:absolute;border-radius:3cqw}
@@ -37,8 +37,8 @@
 .rf-deck:before {content:"";position:absolute;inset:6% 2% 38%;background:radial-gradient(#0f0f13 25%,transparent 32%) center/2px 2px;mask-image:linear-gradient(90deg,black 7%,transparent 7% 93%,black 93%)}
 .rf-deck:after {content:"";position:absolute;inset:97% 39% 0;background:linear-gradient(#111116,#464249);border-radius:1cqw 1cqw 0 0}
 .rf-trackpad {position:absolute;inset:63% 30% 4%;border:.17cqw solid #15151a;border-radius:1.3cqw;box-shadow:0 .15cqw #b6b0b0;background:linear-gradient(125deg,#fff1,#0001)}
-.rf-lid {transform:rotateX(-104deg) translateZ(-.8cqw);transition:transform .76s cubic-bezier(.2,.7,.2,1)}
-:is(.unfold,.entering) .rf-lid {transform:rotateX(10deg)}
+.rf-lid {transform:rotateX(-104deg) translateZ(-.8cqw);will-change:transform;transition:transform .62s cubic-bezier(.28,.64,.26,1)}
+:is([data-unfold],.entering) .rf-lid {transform:rotateX(10deg)}
 .rf-metal,.rf-display {inset:0;backface-visibility:hidden;display:grid;place-items:center}
 .rf-metal {transform:rotateX(180deg);color:#18171b;background:linear-gradient(126deg,#e1b891,#726663 12%,#2b2b31 54%,#645153 97%,#ff8957);
   box-shadow:inset 0 0 0 .45cqw #f8c789,inset .6cqw -.8cqw 1cqw #fff3,0 0 1cqw #19171c,0 0 9cqw #ffae3670,0 3cqw 15cqw #e5302199}
@@ -58,10 +58,12 @@
 .rf-keys i:active {transform:translateY(.48cqw) scale(.89);background:#a32e20;box-shadow:0 0 2cqw #ff4928,inset 0 .3cqw #2d0b04;transition-duration:35ms}
 .rf-keys [data-key=return] {color:#ffb58c}
 .rf-invite {position:absolute;left:0;bottom:-4em;padding:10px;color:var(--milk);pointer-events:auto;font-size:15px;white-space:nowrap}
-.unfold .rf-invite {visibility:hidden}
-.rf-stage:not(.unfold) .rf-spark {top:90%;color:#ffcc75}
-.rf-laptop:focus-visible {outline:2px solid #ffcb84}
-.rf-laptop:hover .rf-metal {filter:brightness(1.28)}
+[data-unfold] .rf-invite {visibility:hidden}
+.rf-stage:not([data-unfold]) .rf-spark {top:90%;color:#ffcc75}
+.rf-laptop:focus {outline:none}
+.rf-laptop[data-keyboard]:focus-visible .rf-lid {outline:2px solid #ffcb84;outline-offset:4px}
+.rf-stage.entering .rf-invite {visibility:hidden}
+.rf-stage:not([data-unfold],.entering) .rf-laptop:hover .rf-metal {color:#ffdb96}
 .rf-spark {position:absolute;left:50%;top:45%;color:#ffd28a;text-shadow:0 0 9px #ff4734;font:600 6cqw monospace;animation:rf-code .7s ease-out both}
 @keyframes rf-code {to {transform:translateY(-52cqw);opacity:0}}
 html:has(.rf-portal[open]) {overflow:hidden}
@@ -82,7 +84,7 @@ html:has(.rf-portal[open]) {overflow:hidden}
 @media(max-width:720px) and (orientation:portrait) {
   .rf-front h1 {font-size:6vw}
   .rf-front p {max-width:28ch}
-  .rf-laptop {--size:min(73vw,49svh);left:calc(7% + var(--advance)*6.5%);bottom:calc(12% + var(--advance)*23%)}
+  .rf-laptop {--size:min(73vw,49svh);left:7%;bottom:12%;--dx:6.5vw;--dy:23svh}
   .rf-begin {left:7%;width:86%;top:26%;text-align:center}
   .landing-night .rf-begin h2 {font-size:min(9vw,6svh)}
   .rf-begin p {margin:auto;font-size:15px}

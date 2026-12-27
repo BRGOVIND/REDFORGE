@@ -16,7 +16,7 @@ export function NeuralField() {
     let width = 0, height = 0, frame = 0, timer = 0;
     let px = -1000, py = -1000, pulse = 0;
     let active = false, strength = 0;
-    let travel = 0;
+    let travel = 0, signalStart = -Infinity;
     const weights = new Map<number, number>();
 
     function queue() {
@@ -37,6 +37,9 @@ export function NeuralField() {
       strength += (Number(active) - strength) * .18;
       ctx.clearRect(0, 0, width, height);
       ctx.lineWidth = .75;
+      // A forward pass and a returning correction follow pointer movement.
+      if (motion.matches && travel > 0 && now - signalStart > 750) signalStart = now;
+      const pass = (now - signalStart) / 750;
       const learningRate = 1 - Math.exp(-travel / spacing);
       travel = 0;
       // Forget offscreen rows so a long scroll never grows the simulation.
@@ -72,6 +75,14 @@ export function NeuralField() {
           ctx.moveTo(a.x, a.y);
           ctx.lineTo(b.x, b.y);
           ctx.stroke();
+          if (pass < 1 && glow > .2 && step !== cols) {
+            const progress = 1 - Math.abs(2 * pass - 1);
+            ctx.globalAlpha = Math.sin(pass * Math.PI) * glow;
+            ctx.fillStyle = pass < .5 ? '#fff' : '#ff645d';
+            ctx.beginPath();
+            ctx.arc(a.x+(b.x-a.x)*progress,a.y+(b.y-a.y)*progress,1.55,0,2*Math.PI);
+            ctx.fill();
+          }
         }
         ctx.globalAlpha = .18 + noise(a.seed + 19) * .13 + a.hot * .39;
         ctx.fillStyle = a.hot > .25 ? '#ff716a' : '#f2f5ff';
@@ -100,7 +111,7 @@ export function NeuralField() {
         ctx.globalAlpha = Math.min(.78, (hot-.07)*1.25);
         ctx.fillText((weight>=0 ? '+' : '') + weight.toFixed(3), left, baseline);
       }
-      if (burst || Math.abs(strength - Number(active)) > .01) queue();
+      if (burst || pass < 1 || Math.abs(strength - Number(active)) > .01) queue();
       else if (motion.matches) timer = window.setTimeout(queue, mobile ? 95 : 65);
     };
 

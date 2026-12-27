@@ -39,9 +39,10 @@ export function Local() {
     }
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
-      if (visible) group.classList.add('entered');
+      if (entry.intersectionRatio >= .75) group.classList.add('entered');
+      else if (!visible) group.classList.remove('entered');
       sync();
-    });
+    }, {threshold:[0,.75]});
     observer.observe(group);
     motion.addEventListener('change', sync);
     return () => {

@@ -193,10 +193,10 @@ import { renderSkyline } from './asciiSkyline.js';
       const mobileScene=portraitRooms();
       const image=find('.rf-photo img'), ascii=find('.rf-ascii');
       let scatter, selectedAt=-Infinity;
-      const print=()=>{
+      const print=async()=>{
         if(!visible) return;
-        const next=renderSkyline(image,ascii,portrait.matches?mobileScene:wide);
-        if(!next) return;
+        const next=await renderSkyline(image,ascii,portrait.matches?mobileScene:wide);
+        if(!next || events.signal.aborted) return;
         scatter=next;
         // Portrait floors move, but the original pane contains the clear photograph.
         const source=portrait.matches?tall:wide;
