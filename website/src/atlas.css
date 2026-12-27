@@ -48,6 +48,16 @@
 #local h2>span {display:block;width:max-content;margin:auto}
 .landing-night #local h2:nth-child(2){color:var(--signal)}
 .landing-night #local p {max-width:min(45ch,86%);margin:clamp(36px,6vw,96px) auto 0}
+@media(prefers-reduced-motion:no-preference) {
+  /* Travel is bounded by the space left after measuring each line. */
+  #local h2>span {
+    --room:max(0px,94cqw - 100%);
+    --from:calc(var(--room) * .24);--to:calc(var(--room) * -.5);
+    transform:translateX(calc(var(--from) + (var(--to) - var(--from)) * var(--travel,.5)));
+  }
+  #local h2:nth-child(2)>span {--from:calc(var(--room) * -.5);--to:calc(var(--room) * .08)}
+  #local h2:last-child>span {--from:calc(var(--room) * -.5);--to:calc(var(--room) * .12)}
+}
 .terminal-panel summary {width:fit-content;margin:0 auto 44px;color:var(--milk)}
 .terminal-panel[open] summary {font-size:0}
 .terminal-panel[open] summary::after {content:'Close terminal preview';font-size:16px}
