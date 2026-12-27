@@ -157,7 +157,7 @@
     48% { transform: translate(0,.22cqw) rotate(-86deg); animation-timing-function: cubic-bezier(.36,0,.25,1); }
     92%,100% { transform: translate(0,0) rotate(-65deg); }
   }
-  .forge-anvil { animation: forge-jolt 250ms var(--impact) ease-out both; }
+  .forge-anvil { animation: forge-jolt 180ms var(--impact) ease-out both; }
   @keyframes forge-jolt {
     15% { transform: translateY(.5cqw); }
     50% { transform: translateY(-.15cqw); }
