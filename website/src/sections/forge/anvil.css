@@ -170,7 +170,7 @@
     15% { color: #ffd89e; transform: scale(.99,1.02); }
     30%,100% { transform: scale(1); }
   }
-  .forge-sparks::before { animation: forge-flash 490ms var(--impact) ease-out; }
+  .forge-sparks::before { animation: forge-flash 330ms var(--impact) ease-out; }
   @keyframes forge-flash {
     0% { transform: scale(.2); }
     7% { transform: scale(1); opacity: .96; }
