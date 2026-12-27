@@ -13,3 +13,5 @@
   background:radial-gradient(ellipse at 22% 100%,#853c3633,transparent 47%),radial-gradient(ellipse at 48% 50%,#51596b38,transparent 65%)}
 .rf-front,.rf-begin {position:absolute;pointer-events:none}
 .rf-front {inset:0;display:grid;align-content:center;text-align:center;opacity:clamp(0,1.15 - var(--advance)*2.6,1);transform:translateY(calc(-16% * var(--advance)))}
+.rf-front .rf-copy {position:absolute;top:16%;width:100%}
+.rf-front h1 {font:400 min(3.35vw,5.7svh)/1.02 Block, sans-serif;text-transform:uppercase}
