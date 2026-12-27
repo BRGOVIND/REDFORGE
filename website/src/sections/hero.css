@@ -52,3 +52,5 @@
 .rf-display b {font:550 4.3cqw RFSpace;color:#fff7ef;text-shadow:0 .2em .6em #210309}
 .rf-keys {position:absolute;inset:4% 9% 39%;display:flex;flex-direction:column;gap:.34cqw;padding:.55cqw;background:#08080c;border-radius:1.1cqw;box-shadow:0 .25cqw #b9b5b9;user-select:none}
 .rf-keys>span {display:flex;flex:1;gap:.32cqw}
+.rf-keys i {display:grid;place-items:center;background:linear-gradient(#24242b,#101014);color:#ddd;border-radius:.64cqw;font:500 1.06cqw/1 RFSpace,sans-serif;
+  box-shadow:inset 0 0 .24cqw #ffffff73,0 .22cqw #000;transition:transform .32s cubic-bezier(.18,2.1,.4,1),box-shadow .36s,color .3s}
