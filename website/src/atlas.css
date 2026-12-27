@@ -60,8 +60,11 @@
   @supports (animation-timeline:view()) {
     #local h2>span {animation:local-drift linear both;animation-timeline:--local-type}
   }
+  #local h2 span span {display:inline-block;position:relative}
+  #local .entered h2 span span {animation:local-letter .34s ease-out var(--delay) backwards}
 }
 @keyframes local-drift {from {transform:translateX(var(--from))} to {transform:translateX(var(--to))}}
+@keyframes local-letter {from {color:transparent}}
 .terminal-panel summary {width:fit-content;margin:0 auto 44px;color:var(--milk)}
 .terminal-panel[open] summary {font-size:0}
 .terminal-panel[open] summary::after {content:'Close terminal preview';font-size:16px}
