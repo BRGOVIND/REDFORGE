@@ -294,3 +294,4 @@ rf-city .rf-step output { min-width: 4.6em; text-align: center }
 }
 @keyframes rf-rise { from { transform: translateY(6%); opacity: 0 } }
 @keyframes rf-show { from { opacity: 0; translate: 0 8px } }
+.rf-test:not(:empty) {display:block;color:#ffcf79;font-size:14px;margin-top:9px}
