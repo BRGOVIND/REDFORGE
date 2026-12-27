@@ -177,7 +177,7 @@
     100% { transform: scale(1.3); opacity: 0; }
   }
   .forge-spark, .forge-spark i {
-    animation: forge-fly 930ms calc(var(--impact) + var(--delay)) linear both;
+    animation: forge-fly 760ms calc(var(--impact) + var(--delay)) linear both;
   }
   .forge-spark i { animation-name: forge-split; }
   @keyframes forge-fly {
