@@ -96,7 +96,7 @@ export function DownloadOrb() {
     let pressed=false, proximity=false, keyboard=false, resumeAt=0;
     const phase=Math.random()*turn;
     const sections=Array.from(document.querySelectorAll<HTMLElement>('main > section, main > details, footer'));
-    const hero=document.querySelector('rf-city')!;
+
     let current='', leftSide=false;
     let bounds={left:0,right:0,top:0,bottom:0};
 
@@ -147,7 +147,7 @@ export function DownloadOrb() {
       const pad=size/2+6;
       if(scrollY<48) {
         const top=Math.max(pad+56,centerY-14);
-        const roof=hero.querySelector('.rf-signs span')!.getBoundingClientRect().top;
+        const roof=height*.32;
         const bottom=Math.max(top,Math.min(height*.32,roof-pad));
         // On wide phones the outer towers reach the header.
         const inset=height<=500 && width>height ? .35 : .23;
