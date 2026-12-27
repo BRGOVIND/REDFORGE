@@ -3,6 +3,15 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      try {
+        if (localStorage.getItem('rf-theme') === 'light') document.documentElement.dataset.theme = 'light';
+      } catch { /* Storage is optional. */ }
+    </script>
+    <style>
+      html { background: #16181e; color-scheme: dark; }
+      html[data-theme="light"] { background: #f4f3ef; color-scheme: light; }
+    </style>
     <title>RedForge: Build locally. Know what works.</title>
     <meta
       name="description"

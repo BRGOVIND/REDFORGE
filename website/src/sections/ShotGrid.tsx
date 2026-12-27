@@ -63,6 +63,7 @@ function useRipples(paused:boolean) {
   useEffect(()=>{
     const root=grid.current!;
     const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+    const hover=matchMedia('(hover: hover)');
     if(paused) return;
     const w=56;
     const cards=Array.from(root.querySelectorAll('button'),element=>{
@@ -129,8 +130,8 @@ function useRipples(paused:boolean) {
     function sync() {
       clearTimeout(timer);
       cancelAnimationFrame(frame);
-      if(!document.hidden && !reduced.matches && cards.some(c=>c.visible)) frame=requestAnimationFrame(draw);
-      if(reduced.matches) for(const {ctx,canvas} of cards) ctx.clearRect(0,0,w,canvas.height);
+      if(!document.hidden && !reduced.matches && hover.matches && cards.some(c=>c.visible)) frame=requestAnimationFrame(draw);
+      if(reduced.matches || !hover.matches) for(const {ctx,canvas} of cards) ctx.clearRect(0,0,w,canvas.height);
     }
     const view=new IntersectionObserver(entries=>{
       for(const entry of entries) cards.find(c=>c.element===entry.target)!.visible=entry.isIntersecting;
@@ -141,6 +142,7 @@ function useRipples(paused:boolean) {
     resize.observe(cards[0].element);
     cards.forEach(card=>view.observe(card.element));
     reduced.addEventListener('change',sync);
+    hover.addEventListener('change',sync);
     document.addEventListener('visibilitychange',sync);
     return ()=>{
       clearTimeout(timer);
@@ -148,6 +150,7 @@ function useRipples(paused:boolean) {
       view.disconnect();
       resize.disconnect();
       reduced.removeEventListener('change',sync);
+      hover.removeEventListener('change',sync);
       document.removeEventListener('visibilitychange',sync);
     };
   },[paused]);
@@ -169,7 +172,7 @@ function Card({shot, open, onActive, onOpen}: {
       className="shot focus-ring"
       data-open={open}
       style={{ ['--focus' as string]: shot.focus }}
-      onPointerEnter={enter}
+      onPointerEnter={e => { if (e.pointerType !== 'touch') enter(); }}
       onPointerLeave={leave}
       onFocus={e => { if (!open && e.currentTarget.matches(':focus-visible')) enter(); }}
       onBlur={leave}
@@ -178,6 +181,8 @@ function Card({shot, open, onActive, onOpen}: {
     >
       <span className="shot-media" aria-hidden="true">
         <img src={`/screens/zoom/${shot.screen}.webp`} alt=""
+             srcSet={`/screens/zoom/${shot.screen}-720.webp 720w, /screens/zoom/${shot.screen}.webp 1040w`}
+             sizes="(max-width: 639px) calc(100vw - 48px), (max-width: 790px) calc(100vw - 80px), (max-width: 1120px) calc((100vw - 105px) / 2), 380px"
              width={1040} height={650} decoding="async" loading="lazy" />
         <canvas />
       </span>

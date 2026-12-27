@@ -13,6 +13,7 @@ export function NeuralField() {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
     const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+    const touch = matchMedia('(hover: none) and (pointer: coarse)');
     let width = 0, height = 0, frame = 0, timer = 0;
     let px = -1000, py = -1000, pulse = 0;
     let active = false, strength = 0;
@@ -27,12 +28,14 @@ export function NeuralField() {
       frame = 0;
       if (document.hidden || document.querySelector('dialog[open]')) return;
       const mobile = width < 700;
+      const light = document.documentElement.dataset.theme === 'light';
       const spacing = Math.max(mobile ? 94 : 138, Math.sqrt(width * height / 110));
       const cols = Math.ceil(width / spacing) + 4;
       const rows = Math.ceil(height / spacing) + 4;
       const offset = scrollY * (motion.matches ? .43 : 1);
       const first = Math.floor(offset / spacing) - 2;
-      const time = motion.matches ? now * .00023 : 0;
+      const drift = motion.matches && !touch.matches;
+      const time = drift ? now * .00023 : 0;
       const burst = Math.max(0, (pulse - now) / 800);
       strength += (Number(active) - strength) * .18;
       ctx.clearRect(0, 0, width, height);
@@ -61,7 +64,11 @@ export function NeuralField() {
       });
       // Each edge belongs to one node, including diagonals across row boundaries.
       const neighbours = [1, cols - 1, cols, cols + 1];
-      ctx.strokeStyle = '#dce3f2';
+      const opacityStep = .02;
+      const edges: (Path2D | undefined)[] = [];
+      const signals = new Path2D();
+      ctx.strokeStyle = light ? '#333743' : '#dce3f2';
+      const progress = 1 - Math.abs(2 * pass - 1);
       for (let i = 0; i < points.length; i++) {
         const a = points[i];
         for (const step of neighbours) {
@@ -70,22 +77,34 @@ export function NeuralField() {
           const length = Math.hypot(a.x - b.x, a.y - b.y) / spacing;
           if (length > 1.72) continue;
           const glow = Math.max(a.hot, b.hot);
-          ctx.globalAlpha = Math.min(.085, (1.72 - length) * .095) + glow * .17;
-          ctx.beginPath();
-          ctx.moveTo(a.x, a.y);
-          ctx.lineTo(b.x, b.y);
-          ctx.stroke();
+          const opacity = Math.min(.085, (1.72 - length) * .095) + glow * .17;
+          const tier = Math.round(opacity / opacityStep);
+          if (tier > 0) {
+            const path = edges[tier] ??= new Path2D();
+            path.moveTo(a.x, a.y);
+            path.lineTo(b.x, b.y);
+          }
           if (pass < 1 && glow > .2 && step !== cols) {
-            const progress = 1 - Math.abs(2 * pass - 1);
-            ctx.globalAlpha = Math.sin(pass * Math.PI) * glow;
-            ctx.fillStyle = pass < .5 ? '#fff' : '#ff645d';
-            ctx.beginPath();
-            ctx.arc(a.x+(b.x-a.x)*progress,a.y+(b.y-a.y)*progress,1.55,0,2*Math.PI);
-            ctx.fill();
+            const x = a.x + (b.x - a.x) * progress;
+            const y = a.y + (b.y - a.y) * progress;
+            signals.moveTo(x + 1.55, y);
+            signals.arc(x, y, 1.55, 0, 2 * Math.PI);
           }
         }
+      }
+      edges.forEach((path, tier) => {
+        if (!path) return;
+        ctx.globalAlpha = tier * opacityStep;
+        ctx.stroke(path);
+      });
+      if (pass < 1) {
+        ctx.globalAlpha = Math.sin(pass * Math.PI) * .65;
+        ctx.fillStyle = pass < .5 ? '#fff' : '#ff645d';
+        ctx.fill(signals);
+      }
+      for (const a of points) {
         ctx.globalAlpha = .18 + noise(a.seed + 19) * .13 + a.hot * .39;
-        ctx.fillStyle = a.hot > .25 ? '#ff716a' : '#f2f5ff';
+        ctx.fillStyle = a.hot > .25 ? '#ff716a' : light ? '#424551' : '#f2f5ff';
         ctx.beginPath();
         ctx.arc(a.x, a.y, .85 + noise(a.seed + 1) * .68 + a.hot, 0, 2 * Math.PI);
         ctx.fill();
@@ -94,7 +113,7 @@ export function NeuralField() {
       // Distance travelled, rather than frame rate, controls the update.
       const labels: {x:number; y:number}[] = [];
       ctx.font = (mobile ? 10 : 11) + 'px monospace';
-      ctx.fillStyle = '#f7f9ff';
+      ctx.fillStyle = light ? '#363844' : '#f7f9ff';
       for (const node of points) {
         if (node.hot < .07) continue;
         const {x, y, seed, hot} = node;
@@ -112,7 +131,7 @@ export function NeuralField() {
         ctx.fillText((weight>=0 ? '+' : '') + weight.toFixed(3), left, baseline);
       }
       if (burst || pass < 1 || Math.abs(strength - Number(active)) > .01) queue();
-      else if (motion.matches) timer = window.setTimeout(queue, mobile ? 95 : 65);
+      else if (drift) timer = window.setTimeout(queue, mobile ? 95 : 65);
     };
 
     function resize() {
@@ -145,10 +164,14 @@ export function NeuralField() {
     document.addEventListener('visibilitychange', queue, options);
     document.addEventListener('close', leave, {...options, capture:true});
     motion.addEventListener('change', queue, options);
+    touch.addEventListener('change', queue, options);
+    const theme = new MutationObserver(queue);
+    theme.observe(document.documentElement, {attributes:true, attributeFilter:['data-theme']});
     const observer = new ResizeObserver(resize);
     observer.observe(canvas);
     return () => {
       observer.disconnect();
+      theme.disconnect();
       abort.abort();
       cancelAnimationFrame(frame);
       clearTimeout(timer);

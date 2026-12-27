@@ -5,19 +5,26 @@
   font-display: swap;
 }
 
-.landing-night main #top {height:200svh;padding:0;position:relative;background:transparent}
+.landing-night main #top {height:240svh;padding:0;position:relative;background:transparent}
 .rf-stage {--advance:0;position:sticky;top:0;height:100svh;overflow:clip;isolation:isolate;
 }
 .rf-stage::before {content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
   mask-image:linear-gradient(black 76%,transparent);
   background:radial-gradient(ellipse at 22% 100%,#853c3633,transparent 47%),radial-gradient(ellipse at 48% 50%,#51596b38,transparent 65%)}
 .rf-front,.rf-begin {position:absolute;pointer-events:none}
-.rf-front {inset:0;display:grid;align-content:center;text-align:center;opacity:clamp(0,1.15 - var(--advance)*2.6,1);transform:translateY(calc(-16% * var(--advance)))}
-.rf-front .rf-copy {position:absolute;top:16%;width:100%}
-.rf-front h1 {font:400 min(3.35vw,5.7svh)/1.02 Block, sans-serif;text-transform:uppercase}
+.rf-front {inset:0;display:grid;align-content:center;text-align:center;opacity:clamp(0,2 - var(--advance)*4,1)}
 .rf-brand span,.rf-begin h2 span {color:var(--signal)}
 .rf-brand {font:400 min(15vw,23svh)/1 Block,sans-serif;text-transform:uppercase;letter-spacing:-.018em}
-.rf-front p,.rf-begin p {font-size:clamp(16px,1.4vw,23px);color:var(--copy);line-height:1.48;margin:1em auto 0;max-width:85vw}
+.rf-tagline {
+  --morph:clamp(0, (var(--forge-morph, 0) - .18) * 1.22, 1);
+  position:absolute;top:50%;left:0;width:100%;margin:0;
+  color:var(--milk);font:600 clamp(16px,2.45vw,36px)/1.13 RFSpace,sans-serif;
+  transform:translateY(calc(min(7.5vw,11.5svh) + 16px - var(--morph) * (min(7.5vw,11.5svh) + 92px))) scale(calc(.85 + var(--morph) * .8));
+}
+@media (prefers-reduced-motion:reduce) {
+  .rf-tagline {--morph:var(--forge-morph, 0)}
+}
+.rf-begin p {font-size:clamp(16px,1.4vw,23px);color:var(--copy);line-height:1.48;margin:1em auto 0;max-width:85vw}
 .rf-begin {top:50%;left:55%;width:41%;transform:translateY(-50%);opacity:clamp(0,var(--advance)*3 - 1.65,1)}
 .rf-begin small {font-size:15px;color:var(--copy)}
 .landing-night .rf-begin h2 {font-size:min(5.3vw,10svh);margin:.25em 0}
@@ -67,10 +74,11 @@
 .rf-spark {position:absolute;left:50%;top:45%;color:#ffd28a;text-shadow:0 0 9px #ff4734;font:600 6cqw monospace;animation:rf-code .7s ease-out both}
 @keyframes rf-code {to {transform:translateY(-52cqw);opacity:0}}
 html:has(.rf-portal[open]) {overflow:hidden}
-.rf-portal {position:fixed;inset:0;margin:0;padding:0;width:100%;height:100%;max-width:none;max-height:none;overflow:hidden;background:#0b0a10;color:var(--milk);transform-origin:var(--origin);overscroll-behavior:none;touch-action:none}
-.rf-portal>p {position:absolute;inset:48% 0 auto;text-align:center}
+.rf-portal {position:fixed;inset:0;margin:0;padding:0;width:100%;height:100%;max-width:none;max-height:none;overflow:hidden;background:transparent;color:#fafbff;overscroll-behavior:none;touch-action:none}
+.rf-scene {position:absolute;inset:0;background:#0b0a10;transform-origin:var(--origin)}
+.rf-scene>p {position:absolute;inset:48% 0 auto;text-align:center}
 .rf-portal::backdrop {background:transparent}
-.rf-portal[open] {animation:rf-zoom 1.2s cubic-bezier(.66,0,.19,1) both}
+.rf-portal[open] .rf-scene {animation:rf-zoom 1.2s cubic-bezier(.66,0,.19,1) both}
 @keyframes rf-zoom {0%,40% {opacity:0;transform:scale(.05) perspective(900px) rotateX(35deg)} 57% {opacity:1} 100% {transform:none}}
 .rf-portal rf-city {height:100%;min-height:0}
 .rf-demo-bar {position:absolute;top:max(14px,env(safe-area-inset-top));left:4vw;right:4vw;display:flex;justify-content:space-between;align-items:center;font-size:clamp(13px,1.2vw,18px);text-shadow:0 2px 4px black;pointer-events:none}
@@ -79,11 +87,9 @@ html:has(.rf-portal[open]) {overflow:hidden}
 .rf-verdict div+div {color:var(--signal)}
 .rf-verdict span {display:inline-block;white-space:pre;animation:rf-shatter .74s 1.76s ease-in both}
 @keyframes rf-shatter {to{transform:translate(var(--dx),var(--dy)) rotate(140deg) scale(.25);opacity:0}}
-.rf-portal[open].leaving {animation:rf-return .65s 2.18s ease-in forwards}
+.rf-portal[open].leaving .rf-scene {animation:rf-return .65s 2.18s ease-in forwards}
 @keyframes rf-return {to{transform:scale(.08);opacity:0}}
 @media(max-width:720px) and (orientation:portrait) {
-  .rf-front h1 {font-size:6vw}
-  .rf-front p {max-width:28ch}
   .rf-laptop {--size:min(73vw,49svh);left:7%;bottom:12%;--dx:6.5vw;--dy:23svh}
   .rf-begin {left:7%;width:86%;top:26%;text-align:center}
   .landing-night .rf-begin h2 {font-size:min(9vw,6svh)}
@@ -95,5 +101,5 @@ html:has(.rf-portal[open]) {overflow:hidden}
 @media(prefers-reduced-motion:reduce){
   .rf-lid {transition:none}
   .rf-spark {display:none}
-  .rf-portal[open],.rf-verdict,.rf-verdict span,.rf-spark {animation:none!important}
+  .rf-portal[open] .rf-scene,.rf-verdict,.rf-verdict span,.rf-spark {animation:none!important}
 }

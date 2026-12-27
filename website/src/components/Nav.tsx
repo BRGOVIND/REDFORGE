@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
-import { Download } from 'lucide-react';
+import { Download, Moon, Sun } from 'lucide-react';
 import { Wordmark } from './marks';
 import { cn } from '../lib/cn';
 
 const LINKS = [
   { href: '#product-tour', label: 'Inside' },
-  { href: '#how', label: 'Workflow' },
   { href: '#security', label: 'Security' },
+  { href: '#how', label: 'Workflow' },
   { href: '#capabilities', label: 'For you' },
   { href: '#local', label: 'Local' },
 ];
@@ -17,6 +17,15 @@ export function Nav({ visible, logoRef, onReplay }: { visible: boolean; logoRef:
   const [focused, setFocused] = useState(false);
   const open = visible && (expanded || hovered || focused);
   const [scrolled, setScrolled] = useState(false);
+  const [pastIntro,setPastIntro] = useState(false);
+  const [dark,setDark] = useState(()=>{
+    try { return localStorage.getItem('rf-theme') !== 'light'; } catch { return true; }
+  });
+  useEffect(()=>{
+    const theme = dark ? 'dark' : 'light';
+    document.documentElement.dataset.theme = theme;
+    try { localStorage.setItem('rf-theme',theme); } catch { /* Storage is optional. */ }
+  },[dark]);
   const [active, setActive] = useState('');
   const shell = useRef<HTMLDivElement>(null);
   const returnToCompass = useRef(false);
@@ -39,7 +48,7 @@ export function Nav({ visible, logoRef, onReplay }: { visible: boolean; logoRef:
 
   useEffect(() => {
     let raf = 0;
-    let wasScrolled = false;
+    let wasScrolled = false, past = false;
     let previousActive = '';
     const sections = [...LINKS, { href: '#download' }].map(({href}) => ({
       href, element: document.getElementById(href.slice(1))!, top: 0,
@@ -50,6 +59,8 @@ export function Nav({ visible, logoRef, onReplay }: { visible: boolean; logoRef:
       const y = window.scrollY;
       const progress = max > 0 ? Math.min(1, Math.max(0, y / max)) : 0;
       if (progressRef.current) progressRef.current.style.transform = 'scaleX(' + (.08 + .92 * progress) + ')';
+      const pastFirst = y >= innerHeight - 1;
+      if (pastFirst !== past) { past = pastFirst; setPastIntro(past); }
       const next = y > 40;
       if (next !== wasScrolled) {
         wasScrolled = next;
@@ -136,6 +147,13 @@ export function Nav({ visible, logoRef, onReplay }: { visible: boolean; logoRef:
           </div>
         </nav>
       </div>
+      {visible && pastIntro && (
+        <button type="button" role="switch" className="theme-switch focus-ring"
+          aria-label="Dark mode" aria-checked={dark} title={dark ? 'Switch to light mode' : 'Switch to dark mode'}
+          onClick={()=>setDark(value=>!value)}>
+          <span><Sun size={13} aria-hidden="true"/><Moon size={13} aria-hidden="true"/></span>
+        </button>
+      )}
     </header>
   );
 }

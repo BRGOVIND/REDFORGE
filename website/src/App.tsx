@@ -1,6 +1,5 @@
-import { useCallback, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useRef, useState } from 'react';
 import { Entry } from './components/Entry';
-import { NeuralField } from './components/NeuralField';
 import { Nav } from './components/Nav';
 import { ShotGrid } from './sections/ShotGrid';
 import { Hero } from './sections/Hero';
@@ -11,7 +10,9 @@ import { Local } from './sections/Local';
 import { QuickInstall } from './sections/QuickInstall';
 import { Download } from './sections/Download';
 import { Footer } from './components/Footer';
-import { DownloadOrb } from './components/DownloadOrb';
+
+const NeuralField = lazy(() => import('./components/NeuralField').then(module => ({ default: module.NeuralField })));
+const DownloadOrb = lazy(() => import('./components/DownloadOrb').then(module => ({ default: module.DownloadOrb })));
 
 export default function App() {
   const [entered, setEntered] = useState(false);
@@ -28,12 +29,12 @@ export default function App() {
     <div className="grain landing-night relative min-h-screen">
       <Nav visible={entered} logoRef={logoRef} onReplay={replayEntry} />
       {!entered && <Entry logoRef={logoRef} onDone={finishEntry} />}
-      {entered && <NeuralField />}
+      {entered && <Suspense fallback={null}><NeuralField /></Suspense>}
       <main>
         <Hero started={entered} />
         <ShotGrid />
-        <Pipeline />
         <Anvil />
+        <Pipeline />
         <BuiltFor />
         <Local />
         <Download />
@@ -43,7 +44,7 @@ export default function App() {
         </details>
       </main>
       <Footer />
-      {entered && <DownloadOrb />}
+      {entered && <Suspense fallback={null}><DownloadOrb /></Suspense>}
     </div>
   );
 }

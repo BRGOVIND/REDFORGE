@@ -77,6 +77,10 @@ export function Hero({ started }: { started: boolean }) {
     const dialog = modal.current!;
     const rect = laptop.current!.querySelector('.rf-lid')!.getBoundingClientRect();
     dialog.style.setProperty('--origin', (rect.x+rect.width/2)+'px '+(rect.y+rect.height/2)+'px');
+    const orb = document.querySelector<HTMLElement>('.download-orb');
+    const box = orb && getComputedStyle(orb).visibility === 'visible' ? orb.getBoundingClientRect() : rect;
+    dialog.dataset.orbX = String(box.left + box.width/2);
+    dialog.dataset.orbY = String(box.top + box.height/2);
     setScrolls(0);
     dialog.showModal();
     dialog.focus({preventScroll:true});
@@ -146,9 +150,8 @@ export function Hero({ started }: { started: boolean }) {
     <section id="top" aria-hidden={!started}>
       <div ref={stage} className={'rf-stage'+(open?' entering':'')}>
         <div className="rf-front">
-          <div className="rf-copy"><h1>Build locally.<br/><span>Know what works.</span></h1></div>
-          <div className="rf-brand">Red<span>Forge</span></div>
-          <p>Run, compare and test AI models on your own machine.</p>
+          <h1 className="rf-brand">Red<span>Forge</span></h1>
+          <p className="rf-tagline">Build locally.<br/>Know what works.</p>
         </div>
         <div className="rf-begin">
           <small>(For beginners to understand)</small>
@@ -186,16 +189,21 @@ export function Hero({ started }: { started: boolean }) {
       <dialog ref={modal} className={'rf-portal'+(leaving?' leaving':'')} aria-label="Why we need RedForge"
         onCancel={e=>{e.preventDefault();setLeaving(true)}}>
         {open && <>
-          <Suspense fallback={<p>Opening model city…</p>}><City/></Suspense>
-          <div className="rf-demo-bar"><span role="status">{scrolls ? (scrolls === 1 ? '2 more scrolls to finish' : '1 more scroll to finish') : 'Demo · Select a yellow window'}</span>
-            <button onClick={()=>setLeaving(true)}>Finish ×</button>
+          <div className="rf-repair" aria-hidden="true">
+            <canvas width="240" height="360" />
           </div>
-          {leaving && <div className="rf-verdict" role="status">
-            {['Models make mistakes.', 'RedForge helps you find them.'].map(line=>
-              <div key={line} aria-label={line}>{Array.from(line,(letter,i)=>
-                <span key={i} aria-hidden="true" style={{'--dx':Math.sin(i*43)*48+'vw','--dy':Math.cos(i*31)*49+'vh'} as React.CSSProperties}>{letter}</span>
-              )}</div>)}
-          </div>}
+          <div className="rf-scene">
+            <Suspense fallback={<p>Opening model city…</p>}><City/></Suspense>
+            <div className="rf-demo-bar"><span role="status">{scrolls ? (scrolls === 1 ? '2 more scrolls to finish' : '1 more scroll to finish') : 'Demo · Select a yellow window'}</span>
+              <button onClick={()=>setLeaving(true)}>Finish ×</button>
+            </div>
+            {leaving && <div className="rf-verdict" role="status">
+              {['Models make mistakes.', 'RedForge helps you find them.'].map(line=>
+                <div key={line} aria-label={line}>{Array.from(line,(letter,i)=>
+                  <span key={i} aria-hidden="true" style={{'--dx':Math.sin(i*43)*48+'vw','--dy':Math.cos(i*31)*49+'vh'} as React.CSSProperties}>{letter}</span>
+                )}</div>)}
+            </div>}
+          </div>
         </>}
       </dialog>
     </section>
