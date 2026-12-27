@@ -95,7 +95,7 @@ export function Anvil() {
           </div>
 
           <div className="forge-visual" style={{ '--tint': model.tint } as CSSProperties}>
-            <div className="forge-stage" ref={stage} aria-hidden="true" data-visible={visible}>
+            <div className="forge-stage" data-model={model.id} ref={stage} aria-hidden="true" data-visible={visible}>
               <svg viewBox="0 0 600 360" aria-hidden="true">
                 {SKY}
               </svg>
