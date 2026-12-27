@@ -387,7 +387,8 @@ import { renderSkyline } from './asciiSkyline.js';
       on(guide,'click',()=>{
         inspecting=false;
         if(pinned) show(-1);
-        else show(previewing || last<0 ? firstRoom : (last+1)%examples.length,true);
+        else if (previewing || last<0) show(firstRoom,true);
+        else step(1);
         previewing=false;
       });
       const arrows=this.querySelectorAll('.rf-step button');
