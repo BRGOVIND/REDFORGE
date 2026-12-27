@@ -37,3 +37,5 @@
 .rf-deck:before {content:"";position:absolute;inset:6% 2% 38%;background:radial-gradient(#0f0f13 25%,transparent 32%) center/2px 2px;mask-image:linear-gradient(90deg,black 7%,transparent 7% 93%,black 93%)}
 .rf-deck:after {content:"";position:absolute;inset:97% 39% 0;background:linear-gradient(#111116,#464249);border-radius:1cqw 1cqw 0 0}
 .rf-trackpad {position:absolute;inset:63% 30% 4%;border:.17cqw solid #15151a;border-radius:1.3cqw;box-shadow:0 .15cqw #b6b0b0;background:linear-gradient(125deg,#fff1,#0001)}
+.rf-lid {transform:rotateX(-104deg) translateZ(-.8cqw);transition:transform .76s cubic-bezier(.2,.7,.2,1)}
+:is(.unfold,.entering) .rf-lid {transform:rotateX(10deg)}
