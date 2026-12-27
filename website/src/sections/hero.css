@@ -62,3 +62,5 @@
 .rf-stage:not(.unfold) .rf-spark {top:90%;color:#ffcc75}
 .rf-laptop:focus-visible {outline:2px solid #ffcb84}
 .rf-laptop:hover .rf-metal {filter:brightness(1.28)}
+.rf-spark {position:absolute;left:50%;top:45%;color:#ffd28a;text-shadow:0 0 9px #ff4734;font:600 6cqw monospace;animation:rf-code .7s ease-out both}
+@keyframes rf-code {to {transform:translateY(-52cqw);opacity:0}}
