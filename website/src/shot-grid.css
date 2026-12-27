@@ -23,7 +23,7 @@
 .shot-body {position:absolute; inset:auto 10% 12%; display:grid; gap:6px; grid-template-rows:auto auto 0fr; transition:grid-template-rows .32s ease}
 .shot-label {font:11px monospace;text-transform:uppercase;letter-spacing:.09em;color:#ff736a}
 .shot-title {font:550 clamp(18px,1.62vw,25px)/1.08 RFSpace,sans-serif; letter-spacing:-.03em; text-wrap:balance}
-.shot-text {overflow:hidden;font-size:14px;line-height:1.4;color:#ded6df;opacity:0;transition:opacity .25s}
+.shot-text {overflow:hidden;font-size:14px;line-height:1.4;color:var(--copy);opacity:0;transition:opacity .25s}
 .shot-go {position:absolute;top:11%;right:10%;width:32px;height:32px;border:1px solid #ffffff42;display:grid;place-items:center;border-radius:9px;background:#100d16aa;transition:background .25s}
 .shot[data-open=true] {translate:0 calc(var(--y) - 4px); rotate:0deg; z-index:2; background:var(--flare)}
 .shot[data-open=true] .shot-go {background:var(--flare);color:#120812}
