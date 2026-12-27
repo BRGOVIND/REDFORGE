@@ -57,3 +57,5 @@
 .rf-keys i:hover {color:white;box-shadow:inset 0 0 .6cqw #fe755c,0 0 1cqw #ff4824}
 .rf-keys i:active {transform:translateY(.48cqw) scale(.89);background:#a32e20;box-shadow:0 0 2cqw #ff4928,inset 0 .3cqw #2d0b04;transition-duration:35ms}
 .rf-keys [data-key=return] {color:#ffb58c}
+.rf-invite {position:absolute;left:0;bottom:-4em;padding:10px;color:var(--milk);pointer-events:auto;font-size:15px;white-space:nowrap}
+.unfold .rf-invite {visibility:hidden}
