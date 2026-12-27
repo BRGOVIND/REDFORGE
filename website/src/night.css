@@ -23,6 +23,7 @@ html::-webkit-scrollbar-thumb { border-color: var(--paper) }
   text-wrap: balance;
   font-size: clamp(2rem, 3.6vw, 3.7rem);
 }
+.landing-night .text-bone { color: var(--milk) }
 .landing-night h2.display { font-family: Block, RFSpace,sans-serif }
 .landing-night rf-city h1 { font-size: min(5.05cqw,10.5cqh); line-height: 1.02; letter-spacing: .002em; color: var(--milk) }
 rf-city h1 span { color: #f94c47 }
