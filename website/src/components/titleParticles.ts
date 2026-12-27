@@ -81,13 +81,15 @@ export function titleParticles(heading: HTMLElement, diameter: number) {
   const pixels = ctx.getImageData(0,0,width,height).data;
   const {path,trace} = glyphContours(pixels,width,height);
   const step = Math.max(2, Math.round(lineHeight / 16));
-  const dots: { x:number; y:number; angle:number; radius:number; arc:number; delay:number }[] = [];
+  const dots: { x:number; y:number; angle:number; radius:number; arc:number; delay:number; size:number; bright:boolean }[] = [];
   for (let y = 0; y < height; y += step) {
     for (let x = 0; x < width; x += step) {
       if (pixels[4*(y*width+x)+3] < 100) continue;
+      if (Math.random() > .67) continue;
       const angle = Math.random()*Math.PI*2;
       const radius = diameter*(.18+.14*Math.random());
-      dots.push({x,y,angle,radius,delay:Math.random()*.18,arc:(Math.random()-.5)*diameter*.8});
+      dots.push({x,y,angle,radius,delay:Math.random()*.19,arc:(Math.random()-.25)*diameter*.38,
+        size:.55+Math.random()*1.15,bright:Math.random()<.22});
     }
   }
   heading.parentElement!.append(canvas);
@@ -100,18 +102,27 @@ export function titleParticles(heading: HTMLElement, diameter: number) {
         ctx.lineWidth = diameter>90 ? 1.8 : 1.1;
         ctx.stroke(path);
       }
-      ctx.globalAlpha = Math.min(1,t*9,(1-t)*4);
-      ctx.fillStyle = '#ff352e';
-      const dot = Math.max(1.15,step*(.92-.64*t));
-      for (const d of dots) {
-        if (!t) break;
-        const time = Math.min(1,Math.max(0,(t-d.delay)/.79));
-        const f = time*time*(3-2*time);
-        const bend = 4*f*(1-f);
-        const angle = d.angle+f*2.4;
-        const x = (d.x-cx)*(1-f)+Math.cos(angle)*d.radius*f + Math.sin(d.angle)*bend*20;
-        const y = (d.y-cy)*(1-f)+(Math.sin(angle)*d.radius+diameter*.24)*f + d.arc*bend;
-        ctx.fillRect(cx+x,cy+y,dot,dot);
+      if (t>0) {
+        const embers = new Path2D(), glints = new Path2D();
+        for (const d of dots) {
+          const time = Math.min(1,Math.max(0,(t-d.delay)/.77));
+          const f = time*time*(3-2*time);
+          const bend = 4*f*(1-f);
+          const angle = d.angle+f*2.1;
+          const x = d.x+(cx-d.x)*f+Math.cos(angle)*d.radius*f;
+          const y = d.y+(cy+diameter*.24-d.y)*f+Math.sin(angle)*d.radius*f+d.arc*bend;
+          const radius = d.size*(1-.48*f);
+          const trail = d.bright ? glints : embers;
+          trail.moveTo(x+radius,y);
+          trail.arc(x,y,radius,0,Math.PI*2);
+        }
+        const opacity = Math.min(1,t*8,(1-t)*4);
+        ctx.globalAlpha = opacity*.7;
+        ctx.fillStyle = '#d54336';
+        ctx.fill(embers);
+        ctx.globalAlpha = opacity*.85;
+        ctx.fillStyle = '#ffad87';
+        ctx.fill(glints);
       }
       if (!trace.length) return;
       const index = sweep*(trace.length-1);
@@ -122,7 +133,7 @@ export function titleParticles(heading: HTMLElement, diameter: number) {
       const gather = Math.min(1,t/.85);
       const x = point.x+(next.x-point.x)*fraction;
       const y = point.y+(next.y-point.y)*fraction;
-      ctx.globalAlpha = Math.min(1,(1-t)*5);
+      ctx.globalAlpha = Math.min(1,(1-t)*5, (1-sweep)*25+t*8);
       paintSpark(ctx,x+(cx-x)*gather,y+(cy+diameter*.24-y)*gather,diameter>90 ? 5 : 3.4);
     },
     remove() { canvas.remove(); },

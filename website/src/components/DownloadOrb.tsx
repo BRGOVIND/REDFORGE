@@ -129,7 +129,7 @@ export function DownloadOrb() {
       const sweep=clamp((now-sweepStart)/10000,0,1);
       if(t<1 && !still) {
         particles ??= titleParticles(heading,size);
-        if(changed || !lastTrace || (sweep<1 && now-lastTrace>=36)) {
+        if(changed || !lastTrace || sweep===1 || now-lastTrace>=36) {
           particles?.draw(t,sweep);
           lastTrace=now;
         }
