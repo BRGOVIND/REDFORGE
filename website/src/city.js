@@ -337,7 +337,10 @@ import { renderSkyline } from './asciiSkyline.js';
         if(!frame && scene) draw();
       }
       function step(by) {
-        show((last<0 ? (by>0?0:examples.length-1) : (last+by+examples.length)%examples.length),true);
+        if(repaired.size===buttons.length) return;
+        let next=last<0 && by<0 ? 0 : last;
+        do { next=(next+by+buttons.length)%buttons.length; } while(repaired.has(next));
+        show(next,true);
       }
       examples.forEach(({name,issue,detail},i)=>{
         const b=document.createElement('button');
