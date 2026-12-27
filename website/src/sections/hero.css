@@ -73,3 +73,5 @@ html:has(.rf-portal[open]) {overflow:hidden}
 .rf-portal rf-city {height:100%;min-height:0}
 .rf-demo-bar {position:absolute;top:max(14px,env(safe-area-inset-top));left:4vw;right:4vw;display:flex;justify-content:space-between;align-items:center;font-size:clamp(13px,1.2vw,18px);text-shadow:0 2px 4px black;pointer-events:none}
 .rf-demo-bar button {pointer-events:auto;min-height:44px;padding:0 16px;border-radius:30px;background:#110e17da;border:1px solid #fff5}
+.rf-verdict {position:absolute;inset:0;display:grid;align-content:center;text-align:center;background:#0b0a10eb;z-index:5;font:600 min(5vw,9vh)/1.18 RFSpace;animation:rf-show .32s ease-out}
+.rf-verdict div+div {color:var(--signal)}
