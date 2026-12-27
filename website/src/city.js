@@ -246,8 +246,8 @@ import { renderSkyline } from './asciiSkyline.js';
         // Leave the sky clear for the orb on small screens.
         const floor=h*sy-60;
         const below=y+Math.max(30,room.h*sy/2+10);
-        let top=beside===null ? y-ch-30 : y-ch*.55;
-        if((portrait.matches || h*sy<530) && top<h*sy*.32+36 && below+ch<=floor) top=below;
+        let top=beside===null ? (pinned ? (below+ch<=floor ? below : y-ch-148) : y-ch-30) : y-ch*.55;
+        if(!pinned && (portrait.matches || h*sy<530) && top<h*sy*.32+36 && below+ch<=floor) top=below;
         card.style.top=clamp(top,60,floor-ch)+'px';
       }
       function show(index, pin=false) {
