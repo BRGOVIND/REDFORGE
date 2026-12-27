@@ -301,3 +301,4 @@ rf-city .rf-step output { min-width: 4.6em; text-align: center }
 rf-city .rf-room.scanning:not(.repaired) svg {opacity:1;filter:drop-shadow(0 0 1px #14101a)}
 rf-city .rf-room.repaired svg {opacity:0}
 rf-city .rf-room.repaired {pointer-events:none;opacity:1}
+rf-city .rf-room.repaired canvas {opacity:1;filter:grayscale(.9) brightness(.22);box-shadow:none}
