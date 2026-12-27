@@ -19,3 +19,6 @@
 .rf-brand {font:400 min(15vw,23svh)/1 Block,sans-serif;text-transform:uppercase;letter-spacing:-.018em}
 .rf-front p,.rf-begin p {font-size:clamp(16px,1.4vw,23px);color:var(--copy);line-height:1.48;margin:1em auto 0;max-width:85vw}
 .rf-begin {top:50%;left:55%;width:41%;transform:translateY(-50%);opacity:clamp(0,var(--advance)*3 - 1.65,1)}
+.rf-begin small {font-size:15px;color:var(--copy)}
+.landing-night .rf-begin h2 {font-size:min(5.3vw,10svh);margin:.25em 0}
+.rf-begin p {max-width:35ch;margin-left:0}
