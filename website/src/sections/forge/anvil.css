@@ -89,7 +89,7 @@
   filter: drop-shadow(0 0 1.4cqw color-mix(in srgb, currentColor 55%, transparent));
 }
 .forge-piece svg { width: 100%; display: block; }
-.forge-sparks { position: absolute; left: 50%; top: 36cqw; }
+.forge-sparks { position: absolute; left: 50%; top: calc(35.5cqw + var(--contact)); }
 .forge-sparks::before {
   opacity: 0;
   background: radial-gradient(ellipse, #fffbe2, #ff9243b5 9%, #ff371945 29%, transparent 65%);
