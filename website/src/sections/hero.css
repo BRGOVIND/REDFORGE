@@ -39,3 +39,4 @@
 .rf-trackpad {position:absolute;inset:63% 30% 4%;border:.17cqw solid #15151a;border-radius:1.3cqw;box-shadow:0 .15cqw #b6b0b0;background:linear-gradient(125deg,#fff1,#0001)}
 .rf-lid {transform:rotateX(-104deg) translateZ(-.8cqw);transition:transform .76s cubic-bezier(.2,.7,.2,1)}
 :is(.unfold,.entering) .rf-lid {transform:rotateX(10deg)}
+.rf-metal,.rf-display {inset:0;backface-visibility:hidden;display:grid;place-items:center}
