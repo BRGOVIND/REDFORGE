@@ -1,0 +1,7 @@
+@font-face {
+  font-family: RFSpace;
+  src: url("../space-grotesk.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+
