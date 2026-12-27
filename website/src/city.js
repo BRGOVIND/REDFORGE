@@ -330,10 +330,10 @@ import { renderSkyline } from './asciiSkyline.js';
       const dismiss=()=>{ inspecting=false; if(active>=0)show(-1); };
       on(this,'click',e=>{if(!e.target.closest('button'))dismiss()});
       on(document,'keydown',e=>{if(e.key==='Escape')dismiss()});
-      let touching=false, pageLeft=0, pageTop=0;
+      let touching=false;
       const track=(e)=>{
-        light.tx=(e.pageX-pageLeft)/sx;
-        light.ty=(e.pageY-pageTop)/sy;
+        light.tx=(e.clientX)/sx;
+        light.ty=(e.clientY)/sy;
         if(e.pointerType==='touch') { touching=true; return; }
         inspecting=!pinned && !e.target.closest('.rf-controls');
         if(!inspecting && !pinned && !previewing && active>=0) show(-1);
@@ -462,8 +462,7 @@ import { renderSkyline } from './asciiSkyline.js';
           style.setProperty('--h',rh*sy+14+'px');
         });
         const box=city.getBoundingClientRect();
-        pageLeft=box.left+scrollX;
-        pageTop=box.top+scrollY;
+
         // Aim the short introductory glint at the actual pane after any rotation.
         if(last<0) {
           const dot=guide.querySelector('i').getBoundingClientRect();
