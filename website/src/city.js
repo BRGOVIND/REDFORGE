@@ -332,6 +332,7 @@ import { renderSkyline } from './asciiSkyline.js';
           buttons[index].setAttribute('aria-pressed','true');
           find('.rf-detail strong').textContent=issue;
           find('.rf-detail p').textContent=detail;
+          if(pin) check(index);
           place();
         }
         if(!frame && scene) draw();
