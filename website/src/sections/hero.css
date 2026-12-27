@@ -27,3 +27,5 @@
   transform:translateY(calc(var(--advance)*50%));container-type:inline-size;pointer-events:none}
 .rf-hardware {display:block;position:absolute;inset:0;perspective:245cqw;transform-origin:bottom left;
   transform:scale(calc(.35 + var(--advance)*.65)) rotateZ(calc(-7deg + var(--advance)*7deg));pointer-events:none}
+.rf-deck,.rf-lid,.rf-metal,.rf-display {display:block;position:absolute;border-radius:3cqw}
+.rf-deck,.rf-lid {width:90%;height:74%;bottom:23%;left:5%;transform-origin:bottom;transform-style:preserve-3d;pointer-events:auto}
