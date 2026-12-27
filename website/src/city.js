@@ -494,6 +494,7 @@ import { renderSkyline } from './asciiSkyline.js';
       function resize(){
         const width=city.clientWidth, height=city.clientHeight;
         if(!width||!height)return;
+        if(pinned && scene)show(-1);
         const unit=Math.max(1,width/1250,height/850);
         w=round(width/unit);
         h=round(height/unit);
