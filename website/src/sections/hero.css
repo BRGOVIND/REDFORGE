@@ -75,3 +75,5 @@ html:has(.rf-portal[open]) {overflow:hidden}
 .rf-demo-bar button {pointer-events:auto;min-height:44px;padding:0 16px;border-radius:30px;background:#110e17da;border:1px solid #fff5}
 .rf-verdict {position:absolute;inset:0;display:grid;align-content:center;text-align:center;background:#0b0a10eb;z-index:5;font:600 min(5vw,9vh)/1.18 RFSpace;animation:rf-show .32s ease-out}
 .rf-verdict div+div {color:var(--signal)}
+.rf-verdict span {display:inline-block;white-space:pre;animation:rf-shatter .74s 1.76s ease-in both}
+@keyframes rf-shatter {to{transform:translate(var(--dx),var(--dy)) rotate(140deg) scale(.25);opacity:0}}
