@@ -47,6 +47,3 @@ unsloth_compiled_cache/
 
 # Python virtual environments
 backend/.venv/
-
-# Claude Code local configuration
-.claude/
