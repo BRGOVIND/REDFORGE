@@ -232,7 +232,7 @@ import { renderSkyline } from './asciiSkyline.js';
       const mouse = matchMedia('(hover: hover)').matches;
       const guide=find('.rf-hint');
       const firstRoom=1;
-      const instruction=mouse ? 'Hover to reveal a mistake' : 'Tap to reveal a mistake';
+      const instruction=mouse ? 'Click a window to test' : 'Tap a window to test';
       let inspecting=false, hovered=-1, previewing=false;
       hint.textContent = instruction;
 
@@ -259,7 +259,7 @@ import { renderSkyline } from './asciiSkyline.js';
           buttons[firstRoom].classList.remove('is-guide');
           guide.classList.remove('is-guide');
         }
-        hint.textContent=pin ? 'Close example' : previewing && index>=0 ? 'Click to keep open' : 'See another mistake';
+        hint.textContent=pin ? 'Close example' : previewing && index>=0 ? 'Click to test' : 'Test another example';
         find('output').textContent=(index<0?'–':number(index+1))+' / '+number(examples.length);
         if(index>=0){
           last=index;
