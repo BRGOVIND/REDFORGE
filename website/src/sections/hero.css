@@ -17,7 +17,7 @@
 .rf-brand {font:400 min(15vw,23svh)/1 Block,sans-serif;text-transform:uppercase;letter-spacing:-.018em}
 .rf-tagline {
   --morph:clamp(0, (var(--forge-morph, 0) - .18) * 1.22, 1);
-  position:absolute;top:50%;left:0;width:100%;margin:0;
+  position:absolute;top:50%;left:0;width:100%;margin:0;z-index:1;
   color:var(--milk);font:600 clamp(16px,2.45vw,36px)/1.13 RFSpace,sans-serif;
   transform:translateY(calc(min(7.5vw,11.5svh) + 16px - var(--morph) * (min(7.5vw,11.5svh) + 92px))) scale(calc(.85 + var(--morph) * .8));
 }
