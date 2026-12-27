@@ -68,3 +68,5 @@ html:has(.rf-portal[open]) {overflow:hidden}
 .rf-portal {position:fixed;inset:0;margin:0;padding:0;width:100%;height:100%;max-width:none;max-height:none;overflow:hidden;background:#0b0a10;color:var(--milk);transform-origin:var(--origin);overscroll-behavior:none;touch-action:none}
 .rf-portal>p {position:absolute;inset:48% 0 auto;text-align:center}
 .rf-portal::backdrop {background:transparent}
+.rf-portal[open] {animation:rf-zoom 1.2s cubic-bezier(.66,0,.19,1) both}
+@keyframes rf-zoom {0%,40% {opacity:0;transform:scale(.05) perspective(900px) rotateX(35deg)} 57% {opacity:1} 100% {transform:none}}
