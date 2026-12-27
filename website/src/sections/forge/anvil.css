@@ -159,8 +159,9 @@
   }
   .forge-anvil { animation: forge-jolt 180ms var(--impact) ease-out both; }
   @keyframes forge-jolt {
-    15% { transform: translateY(.5cqw); }
-    50% { transform: translateY(-.15cqw); }
+    13% { transform: translateY(.32cqw); }
+    36% { transform: translateY(-.11cqw); }
+    63% { transform: translateY(.04cqw); }
   }
   .forge-piece { animation: forge-temper 780ms var(--impact) ease-out both; }
   @keyframes forge-temper {
