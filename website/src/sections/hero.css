@@ -90,3 +90,8 @@ html:has(.rf-portal[open]) {overflow:hidden}
   .rf-hardware {transform:scale(calc(.48 + var(--advance)*.52)) rotateZ(calc(-7deg + var(--advance)*7deg))}
   .rf-verdict {font-size:5.9vw}
 }
+@media(prefers-reduced-motion:reduce){
+  .rf-lid {transition:none}
+  .rf-spark {display:none}
+  .rf-portal[open],.rf-verdict,.rf-verdict span,.rf-spark {animation:none!important}
+}
