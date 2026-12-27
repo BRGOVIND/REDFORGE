@@ -29,3 +29,8 @@
   transform:scale(calc(.35 + var(--advance)*.65)) rotateZ(calc(-7deg + var(--advance)*7deg));pointer-events:none}
 .rf-deck,.rf-lid,.rf-metal,.rf-display {display:block;position:absolute;border-radius:3cqw}
 .rf-deck,.rf-lid {width:90%;height:74%;bottom:23%;left:5%;transform-origin:bottom;transform-style:preserve-3d;pointer-events:auto}
+.rf-deck {
+  background:linear-gradient(90deg,#aba8aa,#434349 1%,#76767d 18%,#494950 64%,#6e6b70 98%,#c9c2c2);
+  box-shadow:inset 0 .5cqw .5cqw #101014,inset 0 -.4cqw .25cqw #d7c6bf,0 .6cqw #262429,0 1cqw #73554d,0 6cqw 10cqw #ff321c40;
+  transform:rotateX(76deg);transform-origin:top;top:77%;border-radius:.8cqw .8cqw 3.2cqw 3.2cqw;
+}
