@@ -65,3 +65,6 @@
 .rf-spark {position:absolute;left:50%;top:45%;color:#ffd28a;text-shadow:0 0 9px #ff4734;font:600 6cqw monospace;animation:rf-code .7s ease-out both}
 @keyframes rf-code {to {transform:translateY(-52cqw);opacity:0}}
 html:has(.rf-portal[open]) {overflow:hidden}
+.rf-portal {position:fixed;inset:0;margin:0;padding:0;width:100%;height:100%;max-width:none;max-height:none;overflow:hidden;background:#0b0a10;color:var(--milk);transform-origin:var(--origin);overscroll-behavior:none;touch-action:none}
+.rf-portal>p {position:absolute;inset:48% 0 auto;text-align:center}
+.rf-portal::backdrop {background:transparent}
